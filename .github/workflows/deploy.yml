@@ -1,0 +1,43 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main, dev]
+
+# main → prod (deploy.sh), dev → test (deploy-test.sh)
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.DEPLOY_SERVER }}" >> ~/.ssh/known_hosts
+
+      - name: Write env file (prod)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p docker
+          printf '%s' "${{ secrets.ENV_PRODUCTION }}" > docker/.env.production
+
+      - name: Write env file (test)
+        if: github.ref == 'refs/heads/dev'
+        run: |
+          mkdir -p docker
+          printf '%s' "${{ secrets.ENV_TEST }}" > docker/.env.test
+
+      - name: Deploy prod
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_SERVER: ${{ secrets.DEPLOY_SERVER }}
+        run: bash docker/deploy.sh
+
+      - name: Deploy test
+        if: github.ref == 'refs/heads/dev'
+        env:
+          DEPLOY_SERVER: ${{ secrets.DEPLOY_SERVER }}
+        run: bash docker/deploy-test.sh

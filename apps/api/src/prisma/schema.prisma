@@ -1,0 +1,622 @@
+// ============================================================================
+// App Template — Prisma Schema
+// ============================================================================
+// Generic identity core: dynamic RBAC (Role + RolePermission), User, refresh
+// token rotation, and a single white-label Organization row. No business
+// domain models — add your own as vertical slices (see apps/api/CLAUDE.md).
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+/// Lifecycle status of a user account. Mirrors @luppy/shared-types AccountStatus.
+enum AccountStatus {
+  ACTIVE
+  INVITED
+  LOCKED
+  DISABLED
+}
+
+// ============================================================================
+// Dynamic RBAC — Roles & Permissions
+// ============================================================================
+
+/// A named role with dynamic permissions. System roles (isSystem=true) cannot
+/// be deleted. Authorization is enforced via CASL from these rows — there is no
+/// hardcoded role enum.
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  slug        String   @unique
+  isSystem    Boolean  @default(false)
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  permissions RolePermission[]
+  users       User[]
+}
+
+/// A single permission rule: (action, subject) granted to a role.
+model RolePermission {
+  id      String @id @default(uuid()) @db.Uuid
+  roleId  String @db.Uuid
+  action  String // create | read | update | delete | manage
+  subject String // User | Organization | all | ...
+
+  // Relations
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  // Constraints
+  @@unique([roleId, action, subject])
+  @@index([roleId])
+}
+
+// ============================================================================
+// Identity
+// ============================================================================
+
+/// An application user. Password is argon2-hashed; never store plaintext.
+model User {
+  id                  String        @id @default(uuid()) @db.Uuid
+  email               String        @unique
+  passwordHash        String
+  status              AccountStatus @default(ACTIVE)
+  failedLoginAttempts Int           @default(0)
+  lockedAt            DateTime? // set on 5 failed logins or admin action; cleared on password reset
+  roleId              String?       @db.Uuid
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  // Relations
+  role          Role?          @relation(fields: [roleId], references: [id])
+  refreshTokens RefreshToken[]
+  person        Person?
+
+  @@index([roleId])
+}
+
+/// Rotating refresh token. Stored hashed; rotated on every refresh.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+// ============================================================================
+// Organization (white-label singleton)
+// ============================================================================
+
+/// Single white-label organization row. `branding` is free-form JSON
+/// (e.g. { "name": "...", "accentColor": "#000", "logoUrl": "..." }).
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @default("App")
+  branding  Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================================
+// Luppy domain — pet health records
+// ============================================================================
+// Source of truth for the domain: docs/design/fixtures.js (Claude Design
+// project a1c7148c-9625-491f-9543-b30f0f308649). Every enum/shape below
+// mirrors that fixture set so the seed script is a straight transcription.
+// ============================================================================
+
+enum PersonRole {
+  OWNER
+  CO_OWNER
+  VET
+  BREEDER
+}
+
+enum AccountKind {
+  OWNER
+  VET_LINK
+  BREEDER
+}
+
+enum Species {
+  DOG
+  CAT
+}
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum DatePrecision {
+  DAY
+  MONTH
+  YEAR
+}
+
+enum AnimalStatus {
+  ACTIVE
+  DECEASED
+}
+
+/// How a clinical record entered the system. Drives the provenance stamp
+/// (stroke style + colour) on every record card — see Luppy Foundations.
+enum Provenance {
+  VET
+  IMPORTED
+  OCR
+  DEVICE
+  OWNER
+}
+
+enum ConditionStatus {
+  MANAGED
+  MONITORED
+}
+
+enum MedicationStatus {
+  ACTIVE
+  STOPPED
+}
+
+enum DocumentExtraction {
+  COMPLETE
+  PARTIAL
+  FAILED
+}
+
+enum ShareLinkStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum ReminderState {
+  OVERDUE
+  DUE
+  UPCOMING
+}
+
+/// A human in the system. Owners/co-owners/breeders may hold a User (login);
+/// vets typically don't — they arrive through a ShareLink and never sign up.
+model Person {
+  id      String     @id @default(uuid()) @db.Uuid
+  userId  String?    @unique @db.Uuid
+  name    String
+  role    PersonRole
+  email   String?
+  phone   String?
+  city    String?
+  regNo   String? // vet registration number
+  clinicId String?   @db.Uuid
+
+  user               User?               @relation(fields: [userId], references: [id])
+  clinic             Clinic?             @relation(fields: [clinicId], references: [id])
+  accountsHeld       Account[]           @relation("AccountHolder")
+  accountMemberships AccountMember[]
+  vaccinationsGiven  Vaccination[]       @relation("VaccinationRecordedBy")
+  labReportsRequested LabReport[]        @relation("LabReportRequestedBy")
+  weightsRecorded    Weight[]            @relation("WeightRecordedBy")
+  conditionsRecorded Condition[]         @relation("ConditionRecordedBy")
+  allergiesRecorded  Allergy[]           @relation("AllergyRecordedBy")
+  medicationsRecorded Medication[]       @relation("MedicationRecordedBy")
+  shareLinksCreated  ShareLink[]         @relation("ShareLinkCreatedBy")
+  shareLinksOpened   ShareLink[]         @relation("ShareLinkOpenedBy")
+  breedingRecordsBy  BreedingRecord[]    @relation("BreedingRecordedBy")
+
+  @@index([clinicId])
+}
+
+model Clinic {
+  id      String  @id @default(uuid()) @db.Uuid
+  name    String
+  city    String
+  phone   String?
+
+  staff       Person[]
+  labs        Lab[]
+  vaccinations Vaccination[]
+  shareGrants ShareLink[] @relation("ShareLinkGrantedToClinic")
+}
+
+model Lab {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     String
+  city     String
+  kind     String // "reference laboratory" | "in-clinic analyser"
+  clinicId String? @db.Uuid
+
+  clinic     Clinic?      @relation(fields: [clinicId], references: [id])
+  reports    LabReport[]
+  referenceRanges ReferenceRange[]
+
+  @@index([clinicId])
+}
+
+/// Species+lab-specific analyte reference range, e.g. dog/Synevet/ALT → 10–100 U/L.
+/// Printed form is derived at read time (formatRange), never stored, so the
+/// analyte table and this table cannot disagree.
+model ReferenceRange {
+  id      String  @id @default(uuid()) @db.Uuid
+  labId   String  @db.Uuid
+  species Species
+  analyte String
+  low     Float?
+  high    Float?
+  unit    String?
+
+  lab Lab @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  @@unique([labId, species, analyte])
+}
+
+model Account {
+  id           String      @id @default(uuid()) @db.Uuid
+  kind         AccountKind
+  holderId     String      @db.Uuid
+  kennelName   String?
+  kennelPrefix String?
+  createdAt    DateTime?
+  note         String?
+
+  holder  Person          @relation("AccountHolder", fields: [holderId], references: [id])
+  members AccountMember[]
+  animals Animal[]
+  litters Litter[]
+
+  @@index([holderId])
+}
+
+model AccountMember {
+  accountId String @db.Uuid
+  personId  String @db.Uuid
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  person  Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, personId])
+}
+
+model Animal {
+  id              String        @id @default(uuid()) @db.Uuid
+  accountId       String        @db.Uuid
+  callName        String
+  registeredName  String?
+  species         Species
+  breed           String
+  sex             Sex
+  neutered        Boolean       @default(false)
+  dobValue        String // free-form: "2022-05-06" | "2015-04" | "2021"
+  dobPrecision    DatePrecision
+  dobEstimated    Boolean       @default(false)
+  adopted         String?
+  historyBefore   String?
+  microchip       String?
+  chipImplanted   String?
+  currentWeightKg Float?
+  currentWeightOn String?
+  status          AnimalStatus  @default(ACTIVE)
+  deceasedOn      String?
+  caesareanCount  Int?
+  caesareanLimit  Int?
+  note            String?
+
+  account       Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  vaccinations  Vaccination[]
+  labReports    LabReport[]
+  weights       Weight[]
+  conditions    Condition[]
+  allergies     Allergy[]
+  medications   Medication[]
+  documents     Document[]
+  shareLinks    ShareLink[]
+  remindersFrom Reminder[]
+  breedingRecords BreedingRecord[]
+  healthTests   HealthTest[]
+  littersAsDam  Litter[]         @relation("LitterDam")
+  littersAsSire Litter[]         @relation("LitterSire")
+
+  @@index([accountId])
+}
+
+model Vaccination {
+  id           String        @id @default(uuid()) @db.Uuid
+  animalId     String        @db.Uuid
+  disease      String[] // e.g. ["distemper","hepatitis"]
+  product      String
+  manufacturer String
+  batch        String
+  expiry       String
+  givenOn      String
+  datePrecision DatePrecision @default(DAY)
+  site         String?
+  courseRole   String?
+  validUntil   String?
+  provenance   Provenance
+  recordedById String?       @db.Uuid
+  clinicId     String?       @db.Uuid
+  flag         String?
+  note         String?
+
+  animal    Animal  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  recordedBy Person? @relation("VaccinationRecordedBy", fields: [recordedById], references: [id])
+  clinic    Clinic? @relation(fields: [clinicId], references: [id])
+
+  @@index([animalId])
+}
+
+model LabReport {
+  id            String     @id @default(uuid()) @db.Uuid
+  animalId      String     @db.Uuid
+  labId         String     @db.Uuid
+  sampledOn     String
+  title         String
+  requestedById String?    @db.Uuid
+  provenance    Provenance
+  documentId    String?    @db.Uuid
+  note          String?
+
+  animal      Animal      @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  lab         Lab         @relation(fields: [labId], references: [id])
+  requestedBy Person?     @relation("LabReportRequestedBy", fields: [requestedById], references: [id])
+  analytes    LabAnalyte[]
+
+  @@index([animalId])
+}
+
+/// One row per analyte in a report. `hasRange=false` (e.g. an IgE panel) means
+/// the value is stored but never charted against a band and never flagged.
+model LabAnalyte {
+  id          String  @id @default(uuid()) @db.Uuid
+  labReportId String  @db.Uuid
+  name        String
+  value       Float?
+  unit        String?
+  refLow      Float?
+  refHigh     Float?
+  hasRange    Boolean @default(true)
+  flag        String? // "above" | "below" | null
+
+  report LabReport @relation(fields: [labReportId], references: [id], onDelete: Cascade)
+
+  @@index([labReportId])
+}
+
+model Weight {
+  id           String     @id @default(uuid()) @db.Uuid
+  animalId     String     @db.Uuid
+  on           String
+  kg           Float
+  provenance   Provenance
+  recordedById String?    @db.Uuid
+  note         String?
+
+  animal     Animal  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  recordedBy Person? @relation("WeightRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([animalId])
+}
+
+model Condition {
+  id           String          @id @default(uuid()) @db.Uuid
+  animalId     String          @db.Uuid
+  name         String
+  diagnosedOn  String
+  status       ConditionStatus
+  provenance   Provenance
+  recordedById String?         @db.Uuid
+  note         String?
+
+  animal     Animal       @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  recordedBy Person?      @relation("ConditionRecordedBy", fields: [recordedById], references: [id])
+  medications Medication[]
+
+  @@index([animalId])
+}
+
+model Allergy {
+  id                  String     @id @default(uuid()) @db.Uuid
+  animalId            String     @db.Uuid
+  substance           String
+  reaction            String
+  severity            String
+  recordedOn          String
+  provenance          Provenance
+  recordedById        String?    @db.Uuid
+  showOnEmergencyCard Boolean    @default(false)
+
+  animal     Animal  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  recordedBy Person? @relation("AllergyRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([animalId])
+}
+
+model Medication {
+  id               String            @id @default(uuid()) @db.Uuid
+  animalId         String            @db.Uuid
+  name             String
+  activeIngredient String?
+  dose             String
+  startedOn        String
+  reviewOn         String?
+  nextDue          String?
+  status           MedicationStatus  @default(ACTIVE)
+  provenance       Provenance
+  recordedById     String?           @db.Uuid
+  conditionId      String?           @db.Uuid
+
+  animal     Animal     @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  recordedBy Person?    @relation("MedicationRecordedBy", fields: [recordedById], references: [id])
+  condition  Condition? @relation(fields: [conditionId], references: [id])
+
+  @@index([animalId])
+}
+
+model Document {
+  id             String              @id @default(uuid()) @db.Uuid
+  animalId       String              @db.Uuid
+  filename       String
+  kind           String // "PDF" | "photograph"
+  pages          Int
+  sizeKb         Int
+  addedOn        String
+  extraction     DocumentExtraction
+  recordsCreated Int                 @default(0)
+  confidence     String?
+  failureReason  String?
+  note           String?
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId])
+}
+
+/// animalId is nullable to represent the household-wide grant (fixture
+/// sl_household, animalId:'all') — a link scoped to every animal an account has.
+model ShareLink {
+  id             String          @id @default(uuid()) @db.Uuid
+  animalId       String?         @db.Uuid
+  createdById    String          @db.Uuid
+  createdAt      String
+  expiresAt      String?
+  status         ShareLinkStatus @default(ACTIVE)
+  openedById     String?         @db.Uuid
+  openedAt       String?
+  scopes         String[]
+  excluded       String[]
+  grantedToClinicId String?      @db.Uuid
+  kind           String? // "household member" | null
+  note           String?
+
+  animal          Animal?  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  createdBy       Person   @relation("ShareLinkCreatedBy", fields: [createdById], references: [id])
+  openedBy        Person?  @relation("ShareLinkOpenedBy", fields: [openedById], references: [id])
+  grantedToClinic Clinic?  @relation("ShareLinkGrantedToClinic", fields: [grantedToClinicId], references: [id])
+
+  @@index([animalId])
+}
+
+model Litter {
+  id               String   @id @default(uuid()) @db.Uuid
+  accountId        String   @db.Uuid
+  damId            String   @db.Uuid
+  sireId           String   @db.Uuid
+  whelpedOn        String
+  delivery         String
+  liveBorn         Int
+  stillborn        Int      @default(0)
+  weighingSchedule String
+  corridorLowerAtBirth Int
+  corridorLowerPerDay  Float
+  corridorUpperAtBirth Int
+  corridorUpperPerDay  Float
+  note             String?
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  dam     Animal  @relation("LitterDam", fields: [damId], references: [id])
+  sire    Animal  @relation("LitterSire", fields: [sireId], references: [id])
+  puppies Puppy[]
+
+  @@index([accountId])
+}
+
+model Puppy {
+  id         String  @id @default(uuid()) @db.Uuid
+  litterId   String  @db.Uuid
+  letter     String
+  collar     String
+  collarEn   String
+  collarHex  String
+  sex        Sex
+  birthG     Int
+  microchip  String?
+  chipNote   String?
+  flagged    Boolean @default(false)
+  status     String
+
+  litter  Litter        @relation(fields: [litterId], references: [id], onDelete: Cascade)
+  weights PuppyWeight[]
+
+  @@index([litterId])
+}
+
+model PuppyWeight {
+  id      String @id @default(uuid()) @db.Uuid
+  puppyId String @db.Uuid
+  day     Int
+  on      String
+  g       Int
+
+  puppy Puppy @relation(fields: [puppyId], references: [id], onDelete: Cascade)
+
+  @@index([puppyId])
+}
+
+model BreedingRecord {
+  id           String  @id @default(uuid()) @db.Uuid
+  animalId     String  @db.Uuid
+  on           String
+  event        String
+  detail       String
+  provenance   Provenance
+  recordedById String? @db.Uuid
+  caesarean    Boolean @default(false)
+  note         String?
+
+  animal     Animal  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  recordedBy Person? @relation("BreedingRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([animalId])
+}
+
+model HealthTest {
+  id       String  @id @default(uuid()) @db.Uuid
+  animalId String  @db.Uuid
+  test     String
+  result   String
+  on       String
+  body     String
+  note     String?
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId])
+}
+
+/// Derived-looking but stored: a reminder is computed once (from a
+/// vaccination/medication/lab due date) and persisted so its `state` (overdue/
+/// due/upcoming) and `days` don't have to be recomputed against "today" client-side.
+model Reminder {
+  id       String        @id @default(uuid()) @db.Uuid
+  animalId String        @db.Uuid
+  what     String
+  state    ReminderState
+  days     Int
+  dueOn    String
+  fromRef  String? // free-form pointer to the source record, e.g. "v07", "med02"
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId])
+}

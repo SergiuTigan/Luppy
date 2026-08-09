@@ -1,0 +1,143 @@
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
+}
+
+// Observability secrets are read from the git-ignored local.properties (real keys),
+// with a fallback to gradle/project properties. Missing => empty => SDK disabled at runtime.
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun obsProp(name: String): String =
+    (localProps.getProperty(name) ?: (project.findProperty(name) as String?)).orEmpty()
+
+android {
+    // PLACEHOLDER: rename the package for your app (also rename the java/ source folders).
+    namespace = "com.tigan.luppy"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.tigan.luppy"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Observability config — read from the git-ignored local.properties (or gradle/project
+        // properties), never hardcoded. Missing/empty => the corresponding SDK init is skipped at
+        // runtime (no-op). See apps/android/CLAUDE.md "Observability" for the property names.
+        val sentryDsn = obsProp("SENTRY_DSN")
+        val posthogKey = obsProp("POSTHOG_KEY")
+        val posthogHost = obsProp("POSTHOG_HOST").ifBlank { "https://eu.i.posthog.com" }
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
+        buildConfigField("String", "POSTHOG_KEY", "\"$posthogKey\"")
+        buildConfigField("String", "POSTHOG_HOST", "\"$posthogHost\"")
+    }
+
+    // Two environments → two installable apps (different applicationId + label).
+    // PLACEHOLDER base URLs — point these at your real API hosts.
+    //   prod → App        (api.example.com)
+    //   test → App Test    (api-test.example.com), applicationId suffixed .test
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+            isDefault = true
+            buildConfigField("String", "BASE_URL", "\"https://api.example.com\"")
+            resValue("string", "app_name", "App")
+        }
+        create("test") {
+            dimension = "env"
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            buildConfigField("String", "BASE_URL", "\"https://api-test.example.com\"")
+            resValue("string", "app_name", "App Test")
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            isMinifyEnabled = false
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+}
+
+dependencies {
+    // AndroidX Core
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.activity.compose)
+
+    // Compose
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.extended)
+    debugImplementation(libs.androidx.ui.tooling)
+
+    // Navigation
+    implementation(libs.androidx.navigation.compose)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
+
+    // Networking
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.moshi)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
+    implementation(libs.moshi)
+    implementation(libs.moshi.kotlin)
+    ksp(libs.moshi.kotlin.codegen)
+
+    // Security
+    implementation(libs.androidx.security.crypto)
+
+    // Coroutines
+    implementation(libs.kotlinx.coroutines.android)
+
+    // Logging
+    implementation(libs.timber)
+
+    // Observability (errors/crash/perf + product analytics)
+    implementation(libs.sentry.android)
+    implementation(libs.posthog.android)
+}

@@ -1,0 +1,12 @@
+# Copy this file to `local.properties` (git-ignored) and fill in the real values.
+#
+# `sdk.dir` is normally written automatically by Android Studio; set it manually for
+# headless/CLI builds.
+#sdk.dir=/Users/you/Library/Android/sdk
+
+# --- Observability (optional) ---
+# Leave blank to DISABLE the respective SDK (its init becomes a no-op; the app still builds/runs).
+# These get wired into BuildConfig by app/build.gradle.kts. See apps/android/CLAUDE.md.
+SENTRY_DSN=
+POSTHOG_KEY=
+POSTHOG_HOST=

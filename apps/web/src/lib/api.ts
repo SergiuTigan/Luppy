@@ -1,0 +1,247 @@
+// ============================================================================
+// HTTP client — the single integration point with the backend API.
+//
+// Every network call in the app goes through `request()` (or a thin wrapper),
+// so cross-cutting concerns live in exactly one place:
+//   - Base URL from NEXT_PUBLIC_API_URL
+//   - Bearer-token auth from localStorage
+//   - Single-flight refresh-on-401 (see `tryRefresh` below)
+//   - Typed `ApiError { status, code, message }`
+//   - A public-page guard so reset/invite/login don't bounce to /login
+//
+// To add a new resource: define its types in `src/lib/types.ts`, then add a
+// small module (like `users` below) that calls `request<T>(...)`.
+// ============================================================================
+
+import type {
+  AcceptInviteRequest,
+  InviteUserRequest,
+  LoginResponse,
+  Paginated,
+  User,
+  UserInvitation,
+  UserQuery,
+} from './types';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+
+class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code?: string,
+    message?: string,
+  ) {
+    super(message || `API Error ${status}`);
+    this.name = 'ApiError';
+  }
+}
+
+function getToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem('accessToken');
+}
+
+// Public/auth pages must not be bounced to /login when a stale token's session
+// can't be refreshed (e.g. a locked account opening a reset link).
+const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/accept-invite'];
+function onPublicPage(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    PUBLIC_PATHS.some((p) => window.location.pathname.startsWith(p))
+  );
+}
+
+async function request<T>(path: string, options: RequestInit = {}, expectStatus = 200): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((options.headers as Record<string, string>) || {}),
+  };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
+  if (res.status === 401) {
+    // Try refresh, then replay the original request once.
+    const refreshed = await tryRefresh();
+    if (refreshed) {
+      headers['Authorization'] = `Bearer ${getToken()}`;
+      const retry = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      if (!retry.ok) {
+        const err = await retry.json().catch(() => ({}));
+        throw new ApiError(retry.status, err.errorCode ?? err.code, err.message);
+      }
+      if (retry.status === 204) return {} as T;
+      return retry.json();
+    }
+    // Refresh failed → clear tokens. Don't redirect away from public pages
+    // (reset/invite/login) — the user is there to set a password or sign in,
+    // not to use an old session.
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    if (!onPublicPage()) window.location.href = '/login';
+    throw new ApiError(401, 'AUTH_002', 'Session expired');
+  }
+
+  if (res.status !== expectStatus && !res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, err.errorCode ?? err.code, err.message);
+  }
+
+  if (res.status === 204) return {} as T;
+  return res.json();
+}
+
+// Single-flight refresh: the server ROTATES the refresh token (revokes the old
+// one) on every refresh. If several requests 401 at once after the access token
+// expires, each must NOT refresh independently — the first rotates the token and
+// the rest would send a now-revoked token and force a logout. Concurrent callers
+// share one in-flight refresh promise instead.
+let refreshPromise: Promise<boolean> | null = null;
+
+function tryRefresh(): Promise<boolean> {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = doRefresh().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+}
+
+async function doRefresh(): Promise<boolean> {
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!refreshToken) return false;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    localStorage.setItem('accessToken', data.accessToken);
+    localStorage.setItem('refreshToken', data.refreshToken);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Builds a `?a=1&b=2` query string, skipping undefined/null/empty values. */
+function buildQuery(params: object): string {
+  const parts: string[] = [];
+  for (const [key, val] of Object.entries(params as Record<string, unknown>)) {
+    if (val !== undefined && val !== null && val !== '') {
+      parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(val))}`);
+    }
+  }
+  return parts.length ? `?${parts.join('&')}` : '';
+}
+
+// ========== Auth ==========
+export const auth = {
+  login: (email: string, password: string) =>
+    request<LoginResponse>('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+
+  me: () => request<User>('/api/v1/auth/me'),
+
+  logout: () =>
+    request('/api/v1/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken: localStorage.getItem('refreshToken') }),
+    }),
+
+  forgotPassword: async (email: string): Promise<void> => {
+    // Always resolves regardless of whether the account exists (no enumeration).
+    await fetch(`${API_BASE}/api/v1/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  resetStatus: async (
+    token: string,
+  ): Promise<{ valid: boolean; reason?: string; purpose?: 'RESET' | 'REACTIVATION' }> => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/reset-status/${token}`);
+    if (!res.ok) return { valid: false, reason: 'invalid' };
+    return res.json();
+  },
+
+  resetPassword: async (token: string, newPassword: string): Promise<void> => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, newPassword }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, err.errorCode ?? err.code, err.message);
+    }
+  },
+
+  checkInvite: async (
+    token: string,
+  ): Promise<{ valid: boolean; reason?: string; email?: string }> => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/invite-status/${token}`);
+    if (!res.ok) return { valid: false, reason: 'invalid' };
+    return res.json();
+  },
+
+  acceptInvite: async (data: AcceptInviteRequest): Promise<LoginResponse> => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/accept-invite`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, err.errorCode ?? err.code, err.message);
+    }
+    return res.json();
+  },
+};
+
+// ========== Users ==========
+// Generic CRUD over a paginated `users` resource. Mirror this module shape for
+// every new resource you add.
+export const users = {
+  list: (query: UserQuery = {}) => request<Paginated<User>>(`/api/v1/users${buildQuery(query)}`),
+
+  get: (id: string) => request<User>(`/api/v1/users/${id}`),
+
+  invite: (data: InviteUserRequest) =>
+    request<UserInvitation>(
+      '/api/v1/users/invite',
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      },
+      201,
+    ),
+
+  invitations: () => request<UserInvitation[]>('/api/v1/users/invitations'),
+
+  update: (id: string, data: Partial<Pick<User, 'firstName' | 'lastName' | 'email'>>) =>
+    request<User>(`/api/v1/users/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  changeRole: (id: string, roleId: string) =>
+    request<User>(`/api/v1/users/${id}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ roleId }),
+    }),
+
+  deactivate: (id: string) => request<void>(`/api/v1/users/${id}`, { method: 'DELETE' }),
+
+  reactivate: (id: string) => request<User>(`/api/v1/users/${id}/reactivate`, { method: 'PATCH' }),
+};
+
+export { ApiError, API_BASE, request, buildQuery };

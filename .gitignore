@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.turbo/
+.next/
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.production
+docker/.env.production
+docker/.env.test
+
+# JWT keys (generated per environment, never committed)
+apps/api/keys/*.pem
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+
+# Prisma
+apps/api/src/prisma/generated/
+
+# iOS — .xcodeproj is generated from project.yml (run `xcodegen generate`)
+apps/ios/*.xcodeproj/
+apps/ios/*.xcworkspace/
+apps/ios/.spm-cache/
+apps/ios/Config/Observability.xcconfig
+
+# Android
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
