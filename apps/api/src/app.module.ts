@@ -9,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth';
 import { UsersModule } from './modules/users';
 import { HealthModule } from './modules/health';
+import { LuppyModule } from './modules/luppy';
 import { WebsocketModule } from './websocket';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.interceptor';
@@ -90,6 +91,9 @@ import { CorrelationIdInterceptor } from './common/interceptors/correlation-id.i
 
     // Health & readiness probes
     HealthModule,
+
+    // Luppy domain — pet health records
+    LuppyModule,
 
     // WebSocket real-time events
     WebsocketModule,

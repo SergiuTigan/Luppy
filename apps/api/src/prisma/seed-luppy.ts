@@ -4,7 +4,6 @@ import {
   DatePrecision,
   Sex,
   Species,
-  AnimalStatus,
   PersonRole,
   AccountKind,
   ConditionStatus,

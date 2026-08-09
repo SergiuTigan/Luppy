@@ -6,7 +6,25 @@ import { PrismaService } from '@/prisma/prisma.service';
 // Subject types as string literals to avoid coupling to Prisma model classes.
 // Guards and decorators reference these same literals. Add your domain subjects
 // here as you create modules.
-type Subjects = 'User' | 'Organization' | 'Role' | 'all';
+type Subjects =
+  | 'User'
+  | 'Organization'
+  | 'Role'
+  | 'Account'
+  | 'Animal'
+  | 'Vaccination'
+  | 'LabReport'
+  | 'Weight'
+  | 'Medication'
+  | 'Condition'
+  | 'Allergy'
+  | 'Document'
+  | 'ShareLink'
+  | 'Litter'
+  | 'BreedingRecord'
+  | 'HealthTest'
+  | 'Reminder'
+  | 'all';
 
 type Actions = 'manage' | 'create' | 'read' | 'update' | 'delete';
 

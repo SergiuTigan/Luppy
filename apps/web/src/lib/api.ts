@@ -21,6 +21,25 @@ import type {
   User,
   UserInvitation,
   UserQuery,
+  Account,
+  Animal,
+  TimelineItem,
+  Vaccination,
+  LabReportSummary,
+  LabReport,
+  AnalyteTrendPoint,
+  Weight,
+  Medication,
+  Condition,
+  Allergy,
+  LuppyDocument,
+  ShareLink,
+  CreateShareLinkRequest,
+  ShareLinkPublicPayload,
+  BreedingRecord,
+  HealthTest,
+  Litter,
+  Reminder,
 } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
@@ -242,6 +261,82 @@ export const users = {
   deactivate: (id: string) => request<void>(`/api/v1/users/${id}`, { method: 'DELETE' }),
 
   reactivate: (id: string) => request<User>(`/api/v1/users/${id}/reactivate`, { method: 'PATCH' }),
+};
+
+// ========== Luppy domain ==========
+// Everything under /api/v1/luppy/*. Every route is scoped to the caller's
+// Account by JwtAuthGuard except `share.get`, which is public — see
+// docs/API_CONTRACT.md.
+const LUPPY = '/api/v1/luppy';
+
+export const luppy = {
+  account: {
+    me: () => request<Account>(`${LUPPY}/account/me`),
+  },
+
+  animals: {
+    list: (includeArchived = false) =>
+      request<Animal[]>(`${LUPPY}/animals${buildQuery({ includeArchived })}`),
+    get: (id: string) => request<Animal>(`${LUPPY}/animals/${id}`),
+    timeline: (id: string) => request<TimelineItem[]>(`${LUPPY}/animals/${id}/timeline`),
+    vaccinations: (id: string) => request<Vaccination[]>(`${LUPPY}/animals/${id}/vaccinations`),
+    labReports: (id: string) => request<LabReportSummary[]>(`${LUPPY}/animals/${id}/lab-reports`),
+    labReport: (id: string, reportId: string) =>
+      request<LabReport>(`${LUPPY}/animals/${id}/lab-reports/${reportId}`),
+    analyteTrend: (id: string, analyteName: string) =>
+      request<AnalyteTrendPoint[]>(
+        `${LUPPY}/animals/${id}/lab-reports/analytes/${encodeURIComponent(analyteName)}/trend`,
+      ),
+    weights: (id: string) => request<Weight[]>(`${LUPPY}/animals/${id}/weights`),
+    medications: (id: string) => request<Medication[]>(`${LUPPY}/animals/${id}/medications`),
+    conditions: (id: string) => request<Condition[]>(`${LUPPY}/animals/${id}/conditions`),
+    allergies: (id: string) => request<Allergy[]>(`${LUPPY}/animals/${id}/allergies`),
+    documents: (id: string) => request<LuppyDocument[]>(`${LUPPY}/animals/${id}/documents`),
+    breedingRecords: (id: string) =>
+      request<BreedingRecord[]>(`${LUPPY}/animals/${id}/breeding-records`),
+    healthTests: (id: string) => request<HealthTest[]>(`${LUPPY}/animals/${id}/health-tests`),
+    shareLinks: {
+      list: (id: string) => request<ShareLink[]>(`${LUPPY}/animals/${id}/share-links`),
+      create: (id: string, data: CreateShareLinkRequest) =>
+        request<ShareLink>(
+          `${LUPPY}/animals/${id}/share-links`,
+          { method: 'POST', body: JSON.stringify(data) },
+          201,
+        ),
+    },
+  },
+
+  shareLinks: {
+    revoke: (linkId: string) =>
+      request<ShareLink>(`${LUPPY}/share-links/${linkId}/revoke`, { method: 'POST' }),
+  },
+
+  litters: {
+    list: () => request<Litter[]>(`${LUPPY}/litters`),
+    get: (id: string) => request<Litter>(`${LUPPY}/litters/${id}`),
+  },
+
+  reminders: {
+    list: () => request<Reminder[]>(`${LUPPY}/reminders`),
+  },
+
+  /**
+   * Public vet share-link landing — `GET /share/:token`. No guard, so this
+   * bypasses `request()` entirely (no auth header requirement, no 401 refresh
+   * dance, and a 404 here means "not_found" state, not a thrown error).
+   */
+  share: {
+    get: async (token: string): Promise<ShareLinkPublicPayload> => {
+      const accessToken =
+        typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+      const res = await fetch(`${API_BASE}${LUPPY}/share/${token}`, { headers });
+      if (res.status === 404) return { state: 'not_found' };
+      if (!res.ok) throw new ApiError(res.status);
+      return res.json();
+    },
+  },
 };
 
 export { ApiError, API_BASE, request, buildQuery };

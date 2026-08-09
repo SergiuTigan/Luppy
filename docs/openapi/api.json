@@ -1,0 +1,2536 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "summary": "Authenticate with email and password",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          },
+          "403": {
+            "description": "Account locked or disabled"
+          }
+        },
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "summary": "Refresh access token (token rotation)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens refreshed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired refresh token"
+          }
+        },
+        "tags": ["auth"]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "summary": "Revoke refresh token (logout)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Logged out successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": ["auth"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "summary": "Get current authenticated user profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user profile"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "tags": ["auth"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "UsersController_findAll",
+        "summary": "List users with optional filters",
+        "description": "Returns a paginated list of users. Supports status, role, and search filters.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by account status",
+            "schema": {
+              "enum": ["ACTIVE", "INVITED", "LOCKED", "DISABLED"],
+              "type": "string"
+            }
+          },
+          {
+            "name": "roleId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by role ID",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of users"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          }
+        },
+        "tags": ["users"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "UsersController_create",
+        "summary": "Create a new user",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "409": {
+            "description": "Email already exists"
+          }
+        },
+        "tags": ["users"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findById",
+        "summary": "Get user by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "tags": ["users"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "summary": "Update a user",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "409": {
+            "description": "Email already exists"
+          }
+        },
+        "tags": ["users"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_disable",
+        "summary": "Disable a user",
+        "description": "Soft-deletes the user (status DISABLED) and revokes sessions. Cannot disable self.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Cannot disable self"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "tags": ["users"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_liveness",
+        "summary": "Liveness probe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Service is alive"
+          }
+        },
+        "tags": ["health"]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_readiness",
+        "summary": "Readiness probe (checks database connectivity)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Service is ready"
+          },
+          "503": {
+            "description": "A dependency is unavailable"
+          }
+        },
+        "tags": ["health"]
+      }
+    },
+    "/api/v1/luppy/account/me": {
+      "get": {
+        "operationId": "AccountController_me",
+        "summary": "Get the current account",
+        "description": "Account + members + animals (ACTIVE) + archivedAnimals (DECEASED) for the authenticated user.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-account"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals": {
+      "get": {
+        "operationId": "AnimalsController_findAll",
+        "summary": "List animals for the current account",
+        "parameters": [
+          {
+            "name": "includeArchived",
+            "required": false,
+            "in": "query",
+            "description": "Include DECEASED animals in the list",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnimalResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-animals"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}": {
+      "get": {
+        "operationId": "AnimalsController_findOne",
+        "summary": "Get one animal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimalResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-animals"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/timeline": {
+      "get": {
+        "operationId": "AnimalsController_timeline",
+        "summary": "Merged clinical timeline",
+        "description": "vaccinations + labReports + weights + medications + conditions + documents, sorted `on` desc.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimelineItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-animals"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/vaccinations": {
+      "get": {
+        "operationId": "VaccinationsController_findAll",
+        "summary": "List an animal's vaccinations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VaccinationResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-vaccinations"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/lab-reports": {
+      "get": {
+        "operationId": "LabReportsController_findAll",
+        "summary": "List an animal's lab reports (summary, no analytes)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LabReportResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-lab-reports"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/lab-reports/analytes/{name}/trend": {
+      "get": {
+        "operationId": "LabReportsController_trend",
+        "summary": "Trend of one analyte across all of an animal's reports, oldest to newest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnalyteTrendPointDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-lab-reports"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/lab-reports/{reportId}": {
+      "get": {
+        "operationId": "LabReportsController_findOne",
+        "summary": "One lab report with analytes[]",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabReportDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-lab-reports"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/weights": {
+      "get": {
+        "operationId": "WeightsController_findAll",
+        "summary": "List an animal's weights, oldest to newest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeightResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-weights"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/medications": {
+      "get": {
+        "operationId": "MedicationsController_findAll",
+        "summary": "List an animal's medications",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MedicationResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-medications"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/conditions": {
+      "get": {
+        "operationId": "ConditionsController_findAll",
+        "summary": "List an animal's conditions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConditionResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-conditions"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/allergies": {
+      "get": {
+        "operationId": "AllergiesController_findAll",
+        "summary": "List an animal's allergies",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AllergyResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-allergies"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/documents": {
+      "get": {
+        "operationId": "DocumentsController_findAll",
+        "summary": "List an animal's documents",
+        "description": "Read-only seeded rows — no upload/OCR pipeline this round.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-documents"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/breeding-records": {
+      "get": {
+        "operationId": "BreedingRecordsController_findAll",
+        "summary": "List an animal's breeding records",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BreedingRecordResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-breeding-records"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/health-tests": {
+      "get": {
+        "operationId": "HealthTestsController_findAll",
+        "summary": "List an animal's health tests",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HealthTestResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-health-tests"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/animals/{id}/share-links": {
+      "get": {
+        "operationId": "AnimalShareLinksController_findAll",
+        "summary": "List an animal's share links",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShareLinkResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-sharing"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AnimalShareLinksController_create",
+        "summary": "Create a new ACTIVE share link for an animal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-sharing"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/share-links/{linkId}/revoke": {
+      "post": {
+        "operationId": "ShareLinksController_revoke",
+        "summary": "Revoke a share link (sets status REVOKED)",
+        "parameters": [
+          {
+            "name": "linkId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-sharing"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/share/{token}": {
+      "get": {
+        "operationId": "ShareController_getByToken",
+        "summary": "Public share-link landing lookup",
+        "description": "Returns { state: valid | expired | revoked | not_found }. No auth required.",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareViewResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-sharing"]
+      }
+    },
+    "/api/v1/luppy/litters": {
+      "get": {
+        "operationId": "LittersController_findAll",
+        "summary": "List litters for the current account",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LitterResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-litters"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/litters/{id}": {
+      "get": {
+        "operationId": "LittersController_findOne",
+        "summary": "One litter with puppies[] (each with weights[]) and corridor",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LitterDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-litters"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/luppy/reminders": {
+      "get": {
+        "operationId": "RemindersController_findAll",
+        "summary": "Account-wide reminders",
+        "description": "All animals, sorted state (overdue→due→upcoming) then days.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReminderResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["luppy-reminders"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "App API",
+    "description": "Generic application API documentation",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com",
+            "description": "User email address"
+          },
+          "password": {
+            "type": "string",
+            "example": "P@ssw0rd!",
+            "description": "User password (min 8 characters)",
+            "minLength": 8
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "RoleInfoDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "admin"
+          },
+          "name": {
+            "type": "string",
+            "example": "Administrator"
+          }
+        },
+        "required": ["slug", "name"]
+      },
+      "PermissionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "read"
+          },
+          "subject": {
+            "type": "string",
+            "example": "User"
+          }
+        },
+        "required": ["action", "subject"]
+      },
+      "AuthUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "status": {
+            "type": "string",
+            "example": "ACTIVE"
+          },
+          "role": {
+            "description": "User role info",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleInfoDto"
+              }
+            ]
+          },
+          "permissions": {
+            "description": "Granted permissions",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionDto"
+            }
+          }
+        },
+        "required": ["id", "email", "status", "role", "permissions"]
+      },
+      "AuthResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT access token (RS256)"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque refresh token for token rotation"
+          },
+          "user": {
+            "description": "Authenticated user profile",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuthUserDto"
+              }
+            ]
+          }
+        },
+        "required": ["accessToken", "refreshToken", "user"]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh token received during login or previous refresh"
+          }
+        },
+        "required": ["refreshToken"]
+      },
+      "TokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "New JWT access token (RS256)"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "New refresh token (rotated)"
+          }
+        },
+        "required": ["accessToken", "refreshToken"]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "User unique identifier (UUID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "user@example.com"
+          },
+          "status": {
+            "type": "string",
+            "description": "Account lifecycle status",
+            "example": "ACTIVE"
+          },
+          "role": {
+            "description": "User role",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleInfoDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Account creation timestamp",
+            "example": "2024-01-15T10:30:00.000Z"
+          }
+        },
+        "required": ["id", "email", "status", "createdAt"]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "user@example.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "User password (min 8 characters)",
+            "example": "P@ssw0rd!",
+            "minLength": 8
+          },
+          "roleId": {
+            "type": "string",
+            "description": "Role ID to assign",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "user@example.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "New password (min 8 characters). Only provide if changing the password.",
+            "example": "NewP@ssw0rd!",
+            "minLength": 8
+          },
+          "roleId": {
+            "type": "string",
+            "description": "Role ID to assign",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        }
+      },
+      "AccountMemberDto": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "email": {
+            "type": "object",
+            "nullable": true
+          },
+          "phone": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["personId", "name", "role"]
+      },
+      "AccountAnimalSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "callName": {
+            "type": "string"
+          },
+          "species": {
+            "type": "string"
+          },
+          "breed": {
+            "type": "string"
+          },
+          "sex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "currentWeightKg": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "callName", "species", "breed", "sex", "status"]
+      },
+      "AccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "holderId": {
+            "type": "string"
+          },
+          "kennelName": {
+            "type": "object",
+            "nullable": true
+          },
+          "kennelPrefix": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountMemberDto"
+            }
+          },
+          "animals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountAnimalSummaryDto"
+            }
+          },
+          "archivedAnimals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountAnimalSummaryDto"
+            }
+          }
+        },
+        "required": ["id", "kind", "holderId", "members", "animals", "archivedAnimals"]
+      },
+      "AnimalResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "callName": {
+            "type": "string"
+          },
+          "registeredName": {
+            "type": "object",
+            "nullable": true
+          },
+          "species": {
+            "type": "string"
+          },
+          "breed": {
+            "type": "string"
+          },
+          "sex": {
+            "type": "string"
+          },
+          "neutered": {
+            "type": "boolean"
+          },
+          "dobValue": {
+            "type": "string"
+          },
+          "dobPrecision": {
+            "type": "string"
+          },
+          "dobEstimated": {
+            "type": "boolean"
+          },
+          "adopted": {
+            "type": "object",
+            "nullable": true
+          },
+          "historyBefore": {
+            "type": "object",
+            "nullable": true
+          },
+          "microchip": {
+            "type": "object",
+            "nullable": true
+          },
+          "chipImplanted": {
+            "type": "object",
+            "nullable": true
+          },
+          "currentWeightKg": {
+            "type": "object",
+            "nullable": true
+          },
+          "currentWeightOn": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "deceasedOn": {
+            "type": "object",
+            "nullable": true
+          },
+          "caesareanCount": {
+            "type": "object",
+            "nullable": true
+          },
+          "caesareanLimit": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "callName",
+          "species",
+          "breed",
+          "sex",
+          "neutered",
+          "dobValue",
+          "dobPrecision",
+          "dobEstimated",
+          "status"
+        ]
+      },
+      "TimelineItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["vaccination", "labReport", "weight", "medication", "condition", "document"]
+          },
+          "on": {
+            "type": "string",
+            "description": "ISO date/datetime this entry is anchored on"
+          }
+        },
+        "required": ["kind", "on"]
+      },
+      "PersonSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "role"]
+      },
+      "VaccinationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "disease": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "batch": {
+            "type": "string"
+          },
+          "expiry": {
+            "type": "string"
+          },
+          "givenOn": {
+            "type": "string"
+          },
+          "datePrecision": {
+            "type": "string"
+          },
+          "site": {
+            "type": "object",
+            "nullable": true
+          },
+          "courseRole": {
+            "type": "object",
+            "nullable": true
+          },
+          "validUntil": {
+            "type": "object",
+            "nullable": true
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "clinicId": {
+            "type": "object",
+            "nullable": true
+          },
+          "flag": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "animalId",
+          "disease",
+          "product",
+          "manufacturer",
+          "batch",
+          "expiry",
+          "givenOn",
+          "datePrecision",
+          "provenance"
+        ]
+      },
+      "LabReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "labId": {
+            "type": "string"
+          },
+          "labName": {
+            "type": "string"
+          },
+          "sampledOn": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "documentId": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "labId", "labName", "sampledOn", "title", "provenance"]
+      },
+      "AnalyteTrendPointDto": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object",
+            "nullable": true
+          },
+          "valueText": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "object",
+            "nullable": true
+          },
+          "refLow": {
+            "type": "object",
+            "nullable": true
+          },
+          "refHigh": {
+            "type": "object",
+            "nullable": true
+          },
+          "refText": {
+            "type": "object",
+            "nullable": true
+          },
+          "flag": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["reportId", "on", "valueText"]
+      },
+      "AnalyteResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object",
+            "nullable": true
+          },
+          "valueText": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "object",
+            "nullable": true
+          },
+          "refLow": {
+            "type": "object",
+            "nullable": true
+          },
+          "refHigh": {
+            "type": "object",
+            "nullable": true
+          },
+          "refText": {
+            "type": "object",
+            "nullable": true
+          },
+          "hasRange": {
+            "type": "boolean"
+          },
+          "flag": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "name", "valueText", "hasRange"]
+      },
+      "LabReportDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "labId": {
+            "type": "string"
+          },
+          "labName": {
+            "type": "string"
+          },
+          "sampledOn": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "documentId": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          },
+          "analytes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyteResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "animalId",
+          "labId",
+          "labName",
+          "sampledOn",
+          "title",
+          "provenance",
+          "analytes"
+        ]
+      },
+      "WeightResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "kg": {
+            "type": "number"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "on", "kg", "provenance"]
+      },
+      "MedicationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "activeIngredient": {
+            "type": "object",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string"
+          },
+          "startedOn": {
+            "type": "string"
+          },
+          "reviewOn": {
+            "type": "object",
+            "nullable": true
+          },
+          "nextDue": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "conditionId": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "name", "dose", "startedOn", "status", "provenance"]
+      },
+      "ConditionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "diagnosedOn": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "name", "diagnosedOn", "status", "provenance"]
+      },
+      "AllergyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "substance": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "recordedOn": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "showOnEmergencyCard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "animalId",
+          "substance",
+          "reaction",
+          "severity",
+          "recordedOn",
+          "provenance",
+          "showOnEmergencyCard"
+        ]
+      },
+      "DocumentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "number"
+          },
+          "sizeKb": {
+            "type": "number"
+          },
+          "addedOn": {
+            "type": "string"
+          },
+          "extraction": {
+            "type": "string"
+          },
+          "recordsCreated": {
+            "type": "number"
+          },
+          "confidence": {
+            "type": "object",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "animalId",
+          "filename",
+          "kind",
+          "pages",
+          "sizeKb",
+          "addedOn",
+          "extraction",
+          "recordsCreated"
+        ]
+      },
+      "BreedingRecordResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "caesarean": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "on", "event", "detail", "provenance", "caesarean"]
+      },
+      "HealthTestResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "test": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "test", "result", "on", "body"]
+      },
+      "ShareLinkResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "object",
+            "nullable": true
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/PersonSummaryDto"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "openedBy": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummaryDto"
+              }
+            ]
+          },
+          "openedAt": {
+            "type": "object",
+            "nullable": true
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "grantedToClinicId": {
+            "type": "object",
+            "nullable": true
+          },
+          "kind": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "createdBy", "createdAt", "status", "scopes", "excluded"]
+      },
+      "CreateShareLinkDto": {
+        "type": "object",
+        "properties": {
+          "expiresInHours": {
+            "type": "number",
+            "description": "Hours until the link expires. Omit for a link that never expires."
+          },
+          "scopes": {
+            "description": "Categories granted, e.g. [\"vaccinations\",\"labs\",\"medications\",\"conditions\",\"weights\"]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ShareViewResponseDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["valid", "expired", "revoked", "not_found"]
+          },
+          "id": {
+            "type": "string"
+          },
+          "animal": {
+            "type": "object",
+            "description": "Animal payload scoped to `scopes` — only present when state=valid"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["state"]
+      },
+      "CorridorDto": {
+        "type": "object",
+        "properties": {
+          "lowerAtBirth": {
+            "type": "number"
+          },
+          "lowerPerDay": {
+            "type": "number"
+          },
+          "upperAtBirth": {
+            "type": "number"
+          },
+          "upperPerDay": {
+            "type": "number"
+          }
+        },
+        "required": ["lowerAtBirth", "lowerPerDay", "upperAtBirth", "upperPerDay"]
+      },
+      "LitterResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "damId": {
+            "type": "string"
+          },
+          "sireId": {
+            "type": "string"
+          },
+          "whelpedOn": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string"
+          },
+          "liveBorn": {
+            "type": "number"
+          },
+          "stillborn": {
+            "type": "number"
+          },
+          "weighingSchedule": {
+            "type": "string"
+          },
+          "corridor": {
+            "$ref": "#/components/schemas/CorridorDto"
+          },
+          "puppyCount": {
+            "type": "number"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "damId",
+          "sireId",
+          "whelpedOn",
+          "delivery",
+          "liveBorn",
+          "stillborn",
+          "weighingSchedule",
+          "corridor",
+          "puppyCount"
+        ]
+      },
+      "PuppyWeightResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "day": {
+            "type": "number"
+          },
+          "on": {
+            "type": "string"
+          },
+          "g": {
+            "type": "number"
+          }
+        },
+        "required": ["id", "day", "on", "g"]
+      },
+      "PuppyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "litterId": {
+            "type": "string"
+          },
+          "letter": {
+            "type": "string"
+          },
+          "collar": {
+            "type": "string"
+          },
+          "collarEn": {
+            "type": "string"
+          },
+          "collarHex": {
+            "type": "string"
+          },
+          "sex": {
+            "type": "string"
+          },
+          "birthG": {
+            "type": "number"
+          },
+          "microchip": {
+            "type": "object",
+            "nullable": true
+          },
+          "chipNote": {
+            "type": "object",
+            "nullable": true
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PuppyWeightResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "litterId",
+          "letter",
+          "collar",
+          "collarEn",
+          "collarHex",
+          "sex",
+          "birthG",
+          "flagged",
+          "status",
+          "weights"
+        ]
+      },
+      "LitterDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "damId": {
+            "type": "string"
+          },
+          "sireId": {
+            "type": "string"
+          },
+          "whelpedOn": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string"
+          },
+          "liveBorn": {
+            "type": "number"
+          },
+          "stillborn": {
+            "type": "number"
+          },
+          "weighingSchedule": {
+            "type": "string"
+          },
+          "corridor": {
+            "$ref": "#/components/schemas/CorridorDto"
+          },
+          "puppyCount": {
+            "type": "number"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          },
+          "puppies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PuppyResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "damId",
+          "sireId",
+          "whelpedOn",
+          "delivery",
+          "liveBorn",
+          "stillborn",
+          "weighingSchedule",
+          "corridor",
+          "puppyCount",
+          "puppies"
+        ]
+      },
+      "ReminderResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["OVERDUE", "DUE", "UPCOMING"]
+          },
+          "days": {
+            "type": "number"
+          },
+          "dueOn": {
+            "type": "string"
+          },
+          "fromRef": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["id", "animalId", "what", "state", "days", "dueOn"]
+      }
+    }
+  }
+}

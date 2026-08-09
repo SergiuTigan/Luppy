@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LayoutDashboard, Users, Settings, LogOut, ChevronUp } from 'lucide-react';
+import { PawPrint, Baby, Settings, LogOut, ChevronUp } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -25,12 +25,14 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth, usePermissions } from '@/contexts/auth-context';
 import { APP_NAME, APP_LOGO_LETTER } from '@/lib/config';
 
-// Generic navigation. `subject` gates visibility through usePermissions — set it
-// to 'all' for items everyone can see. Add new entries here when you add pages.
+// Luppy navigation. `subject` gates visibility through usePermissions — set it
+// to 'all' for items everyone can see (Luppy's Person role — owner/breeder/vet
+// — isn't the same as the template's RBAC User.role, so all Luppy nav is
+// visible to any signed-in account; pages themselves render per-persona).
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard, subject: 'all' as const },
-  { href: '/users', label: 'Users', icon: Users, subject: 'User' as const },
-  { href: '/settings', label: 'Settings', icon: Settings, subject: 'Settings' as const },
+  { href: '/', label: 'Animalele mele', icon: PawPrint, subject: 'all' as const },
+  { href: '/litters', label: 'Litere', icon: Baby, subject: 'all' as const },
+  { href: '/settings', label: 'Setări', icon: Settings, subject: 'all' as const },
 ];
 
 export function AppSidebar() {

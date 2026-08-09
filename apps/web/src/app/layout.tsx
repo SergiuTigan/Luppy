@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Archivo, Atkinson_Hyperlegible, IBM_Plex_Mono } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -8,14 +8,26 @@ import { PostHogProvider } from '@/components/posthog-provider';
 import { APP_NAME, APP_DESCRIPTION } from '@/lib/config';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Stamp foundations typography: Archivo for headlines (the "stamped title"),
+// Atkinson Hyperlegible for body copy (accessibility-first — designed for low
+// vision readers), IBM Plex Mono for tabular/data text (microchips, batch
+// numbers, weights).
+const archivo = Archivo({
+  variable: '--font-archivo',
   subsets: ['latin'],
+  weight: ['500', '600', '700'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const atkinson = Atkinson_Hyperlegible({
+  variable: '--font-atkinson',
   subsets: ['latin'],
+  weight: ['400', '700'],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: '--font-plex-mono',
+  subsets: ['latin'],
+  weight: ['400', '500'],
 });
 
 export const metadata: Metadata = {
@@ -36,8 +48,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="ro"
+      className={`${archivo.variable} ${atkinson.variable} ${plexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">

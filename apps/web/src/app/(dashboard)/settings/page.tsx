@@ -1,24 +1,88 @@
 'use client';
 
+import { toast } from 'sonner';
+import { Users } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Button } from '@/components/ui/button';
+import { luppy } from '@/lib/api';
+import { useFetch } from '@/hooks/use-fetch';
 
-// Placeholder Settings page. 'use client' because it renders the interactive
-// ThemeToggle. Add your real settings sections (profile, security, etc.) here.
 export default function SettingsPage() {
+  const { data: account } = useFetch(() => luppy.account.me(), []);
+
   return (
-    <div>
-      <PageHeader title="Settings" description="Manage your preferences." />
+    <div className="space-y-6">
+      <PageHeader title="Setări" description="Contul și preferințele tale." />
+
       <Card>
         <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>Choose how the app looks on this device.</CardDescription>
+          <CardTitle>Aspect</CardTitle>
+          <CardDescription>Alege cum arată aplicația pe acest dispozitiv.</CardDescription>
         </CardHeader>
         <CardContent>
           <ThemeToggle />
         </CardContent>
       </Card>
+
+      {account && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="size-4" /> Membrii gospodăriei
+            </CardTitle>
+            <CardDescription>
+              {account.kennelName ? `${account.kennelName} · ` : ''}
+              Cont deținut de{' '}
+              {account.members.find((m) => m.personId === account.holderId)?.name ?? '—'}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="divide-y p-0">
+            {/* `GET /account/me` embeds members flat (personId/name/role/email/phone),
+                not wrapped in a nested `person` object. */}
+            {account.members.map((member) => {
+              const isHolder = member.personId === account.holderId;
+              return (
+                <div
+                  key={member.personId}
+                  className="flex items-center justify-between gap-3 px-4 py-3 first:pt-4 last:pb-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium">{member.name}</p>
+                      {isHolder && <Badge variant="outline">titular</Badge>}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {member.email ?? 'Fără adresă de email înregistrată'}
+                    </p>
+                  </div>
+                  {!isHolder && (
+                    <ConfirmDialog
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          Elimină
+                        </Button>
+                      }
+                      title={`Elimini ${member.name} din gospodărie?`}
+                      description={`${member.name} nu va mai avea acces la fișele animalelor din acest cont. Acțiunea nu poate fi anulată.`}
+                      confirmLabel="Elimină membrul"
+                      onConfirm={() => {
+                        // No DELETE /account/members endpoint in the current API
+                        // contract — this confirms the interaction per the Luppy
+                        // Final Sweep spec without faking a success it can't back.
+                        toast.info('Eliminarea membrilor nu este încă disponibilă.');
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

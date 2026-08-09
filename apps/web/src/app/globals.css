@@ -12,9 +12,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-plex-mono);
+  --font-heading: var(--font-archivo);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -56,81 +56,90 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
- * PLACEHOLDER DESIGN TOKENS — generic neutral (grayscale) palette.
- * These are intentionally un-branded. Replace these values in your design
- * step (e.g. via a design tool / token export). Keep the variable NAMES.
+ * LUPPY "STAMP" DESIGN TOKENS.
+ *
+ * Direction: the record as an attested document. Warm paper background, deep
+ * indigo "ink" for the primary action color, ink-brown text — the app should
+ * read like a well-kept logbook, not a generic SaaS dashboard. Every clinical
+ * record card carries a provenance stamp (see `provenanceMeta` in
+ * lib/constants.ts + the `data-stamp-stroke` rules below) whose hue and border
+ * style are the single most recurring visual signature in the product.
  * ────────────────────────────────────────────────────────────────────────── */
+/* Literal hex, ported verbatim from Luppy Foundations.dc.html §2-3 (semantic +
+ * domain tokens) rather than approximated — this is the actual "Stamp"
+ * palette, not a generic neutral placeholder. Keep the variable NAMES (they
+ * feed the @theme mapping above); only the values are brand-specific. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.6 0.145 145);
-  --warning: oklch(0.769 0.146 75);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #e9ece6; /* owner-surface canvas */
+  --foreground: #1b1f1c; /* ink */
+  --card: #f5f7f3; /* raised surface */
+  --card-foreground: #1b1f1c;
+  --popover: #f5f7f3;
+  --popover-foreground: #1b1f1c;
+  --primary: #26418f; /* vet-verified indigo */
+  --primary-foreground: #f5f7f3;
+  --secondary: #dce1d8;
+  --secondary-foreground: #1b1f1c;
+  --muted: #dce1d8;
+  --muted-foreground: #4a544d;
+  --accent: #dce1d8;
+  --accent-foreground: #1b1f1c;
+  --destructive: #a32c3a;
+  --success: #2e6b4f;
+  --warning: #9a5b12;
+  --border: #c6cdc2;
+  --input: #c6cdc2;
+  --ring: #26418f;
+  --chart-1: #26418f; /* indigo — vet/imported */
+  --chart-2: #63478a; /* plum — read from document */
+  --chart-3: #2e6b4f; /* green — in range */
+  --chart-4: #9a5b12; /* amber — above/below range */
+  --chart-5: #a32c3a; /* red — range-critical (record facts, never a measured value) */
+  --radius: 0.375rem;
+  --sidebar: #dce1d8;
+  --sidebar-foreground: #1b1f1c;
+  --sidebar-primary: #26418f;
+  --sidebar-primary-foreground: #f5f7f3;
+  --sidebar-accent: #e9ece6;
+  --sidebar-accent-foreground: #1b1f1c;
+  --sidebar-border: #c6cdc2;
+  --sidebar-ring: #26418f;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.65 0.145 145);
-  --warning: oklch(0.8 0.13 75);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.922 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #14181a;
+  --foreground: #edf0ec;
+  --card: #1f2528;
+  --card-foreground: #edf0ec;
+  --popover: #1f2528;
+  --popover-foreground: #edf0ec;
+  --primary: #9db2ff;
+  --primary-foreground: #14181a;
+  --secondary: #2b3336;
+  --secondary-foreground: #edf0ec;
+  --muted: #1f2528;
+  --muted-foreground: #a3b0aa;
+  --accent: #2b3336;
+  --accent-foreground: #edf0ec;
+  --destructive: #e58a96;
+  --success: #6fa982;
+  --warning: #e0ac63;
+  --border: #2b3336;
+  --input: #2b3336;
+  --ring: #9db2ff;
+  --chart-1: #9db2ff;
+  --chart-2: #b79bd9;
+  --chart-3: #6fa982;
+  --chart-4: #e0ac63;
+  --chart-5: #e58a96;
+  --sidebar: #1f2528;
+  --sidebar-foreground: #edf0ec;
+  --sidebar-primary: #9db2ff;
+  --sidebar-primary-foreground: #14181a;
+  --sidebar-accent: #2b3336;
+  --sidebar-accent-foreground: #edf0ec;
+  --sidebar-border: #2b3336;
+  --sidebar-ring: #9db2ff;
 }
 
 @layer base {
@@ -143,4 +152,31 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Provenance stamp strokes. Tailwind's border-style utilities cover
+ * solid/dashed/dotted/double but not "groove", so the 5th stroke (device-
+ * recorded) is set as plain CSS. Applied via <ProvenanceStamp> using
+ * `data-stamp-stroke`.
+ * ────────────────────────────────────────────────────────────────────────── */
+[data-stamp-stroke='solid'] {
+  border-style: solid;
+  border-width: 1.5px;
+}
+[data-stamp-stroke='double'] {
+  border-style: double;
+  border-width: 3px;
+}
+[data-stamp-stroke='dotted'] {
+  border-style: dotted;
+  border-width: 1.5px;
+}
+[data-stamp-stroke='dashed'] {
+  border-style: dashed;
+  border-width: 1.5px;
+}
+[data-stamp-stroke='groove'] {
+  border-style: groove;
+  border-width: 2.5px;
 }

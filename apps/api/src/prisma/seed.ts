@@ -44,6 +44,26 @@ const ROLE_DEFINITIONS: SeedRole[] = [
     permissions: [
       { action: 'read', subject: 'User' },
       { action: 'read', subject: 'Organization' },
+      // Luppy domain — member role gets read access to all domain subjects;
+      // ShareLink also gets create/update (create a link, revoke a link).
+      // Row-level scoping (which accounts/animals a member can reach) is
+      // enforced in the service layer, not here — see AccountAccessService.
+      { action: 'read', subject: 'Account' },
+      { action: 'read', subject: 'Animal' },
+      { action: 'read', subject: 'Vaccination' },
+      { action: 'read', subject: 'LabReport' },
+      { action: 'read', subject: 'Weight' },
+      { action: 'read', subject: 'Medication' },
+      { action: 'read', subject: 'Condition' },
+      { action: 'read', subject: 'Allergy' },
+      { action: 'read', subject: 'Document' },
+      { action: 'read', subject: 'ShareLink' },
+      { action: 'create', subject: 'ShareLink' },
+      { action: 'update', subject: 'ShareLink' },
+      { action: 'read', subject: 'Litter' },
+      { action: 'read', subject: 'BreedingRecord' },
+      { action: 'read', subject: 'HealthTest' },
+      { action: 'read', subject: 'Reminder' },
     ],
   },
 ];
