@@ -44,8 +44,8 @@ android {
 
     // Two environments → two installable apps (different applicationId + label).
     // PLACEHOLDER base URLs — point these at your real API hosts.
-    //   prod → Dobby Pet      (api.example.com)
-    //   test → Dobby Pet Test (api-test.example.com), applicationId suffixed .test
+    //   prod    → Dobby Pet      (api.example.com)
+    //   staging → Dobby Pet Test (api-test.example.com), applicationId suffixed .test
     flavorDimensions += "env"
     productFlavors {
         create("prod") {
@@ -54,7 +54,7 @@ android {
             buildConfigField("String", "BASE_URL", "\"https://api.example.com\"")
             resValue("string", "app_name", "Dobby Pet")
         }
-        create("test") {
+        create("staging") {
             dimension = "env"
             applicationIdSuffix = ".test"
             versionNameSuffix = "-test"

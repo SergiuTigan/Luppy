@@ -13,7 +13,7 @@ volumes, networks, host ports). Replace placeholders per project.
 | MinIO (host)      | 9002/9003                 | 9004/9005                         |
 | API (host)        | 3001 → 3000               | 3002 → 3000                       |
 | iOS scheme/bundle | App / dev.tigan.dobbypet  | Testapp / dev.tigan.dobbypet.test |
-| Android flavor    | prod / com.tigan.dobbypet | test / com.tigan.dobbypet.test    |
+| Android flavor    | prod / com.tigan.dobbypet | staging / com.tigan.dobbypet.test |
 
 ## Branch → environment
 

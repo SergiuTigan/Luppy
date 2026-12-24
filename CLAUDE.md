@@ -18,7 +18,7 @@ your domain on top. Modeled on a production app's architecture.
 | `apps/api`               | NestJS 10 + Prisma 6 + Postgres 16 + Redis. JWT RS256, argon2, CASL RBAC, Socket.IO `/ws`, Swagger `/api/docs`. **Source of truth for the data model.** |
 | `apps/web`               | Next.js 16 App Router + React 19 + Tailwind 4. All HTTP via `src/lib/api.ts`.                                                                           |
 | `apps/ios`               | SwiftUI iOS 17+, `@Observable`, XcodeGen (`project.yml` is source of truth).                                                                            |
-| `apps/android`           | Kotlin 2.0 + Compose + Hilt + Retrofit. Flavors prod/test.                                                                                              |
+| `apps/android`           | Kotlin 2.0 + Compose + Hilt + Retrofit. Flavors prod/staging.                                                                                           |
 | `packages/shared-types`  | `@dobby-pet/shared-types` — enums + error codes, no runtime deps.                                                                                       |
 | `packages/tsconfig`      | `@dobby-pet/tsconfig` — strict base + nestjs variant.                                                                                                   |
 | `packages/eslint-config` | `@dobby-pet/eslint-config` — TS + Prettier.                                                                                                             |

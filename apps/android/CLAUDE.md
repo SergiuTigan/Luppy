@@ -58,10 +58,10 @@ app/src/main/java/com/tigan/dobbypet/         # PLACEHOLDER package — rename f
 | Flavor | applicationId          | Label      | `BuildConfig.BASE_URL`         |
 | ------ | ---------------------- | ---------- | ------------------------------ |
 | `prod` | `com.tigan.dobbypet`      | `Dobby Pet`      | `https://api.example.com`      |
-| `test` | `com.tigan.dobbypet.test` | `Dobby Pet Test` | `https://api-test.example.com` |
+| `staging` | `com.tigan.dobbypet.test` | `Dobby Pet Test` | `https://api-test.example.com` |
 
 `debug` builds additionally suffix `.debug`, so prod-debug + test-debug install side by side. Build a
-specific variant: `./gradlew assembleProdDebug` / `assembleTestDebug`.
+specific variant: `./gradlew assembleProdDebug` / `assembleStagingDebug`.
 
 ## How to add a feature
 
@@ -120,7 +120,7 @@ is also a placeholder.
 cd apps/android
 gradle wrapper                 # ONE-TIME: generate the Gradle wrapper (needs a local Gradle 8.6)
 ./gradlew assembleProdDebug    # prod debug APK
-./gradlew assembleTestDebug    # test debug APK
+./gradlew assembleStagingDebug # staging debug APK
 ./gradlew installProdDebug     # install on device/emulator
 ./gradlew assembleProdRelease  # minified release
 ```
