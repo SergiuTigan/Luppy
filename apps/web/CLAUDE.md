@@ -8,7 +8,7 @@ rename, then build your pages on top of the patterns documented here.
 
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 ·
 `@base-ui/react` primitives · `next-themes` · `sonner` · `lucide-react` ·
-`recharts` · Sentry + PostHog (opt-in) · `@luppy/shared-types` (workspace).
+`recharts` · Sentry + PostHog (opt-in) · `@dobby-pet/shared-types` (workspace).
 
 ## Directory map
 

@@ -11,7 +11,7 @@ NestJS 10 · TypeScript 5.7 · Prisma 6 (PostgreSQL) · Passport JWT (RS256) + a
 @nestjs/swagger (`/api/docs`) · nestjs-pino (logging) · helmet · joi (env validation) ·
 @sentry/nestjs + posthog-node (observability, no-op when unconfigured).
 
-Package scope is `@luppy/*` (`@luppy/api`, `@luppy/shared-types`, `@luppy/tsconfig`, `@luppy/eslint-config`).
+Package scope is `@dobby-pet/*` (`@dobby-pet/api`, `@dobby-pet/shared-types`, `@dobby-pet/tsconfig`, `@dobby-pet/eslint-config`).
 
 ## Layout
 
@@ -58,7 +58,7 @@ src/
 - **Validation** is global: `whitelist + forbidNonWhitelisted + transform + implicit conversion`.
 - **Errors:** throw Nest `*Exception` with `{ message, errorCode }`; the global filter shapes the
   response `{ statusCode, errorCode, message, correlationId, timestamp }`. Codes live in
-  `@luppy/shared-types` (`ErrorCode`). Messages are Romanian-friendly but generic.
+  `@dobby-pet/shared-types` (`ErrorCode`). Messages are Romanian-friendly but generic.
 - **Realtime:** inject `WebsocketService` and call `emit(event, payload, room?)` /
   `emitToUser` / `emitToRole` — never touch the gateway from a service.
 - **Multi-table writes** run inside `prisma.$transaction`.
@@ -76,20 +76,20 @@ src/
 
 ## Build gate
 
-`pnpm --filter @luppy/api build` runs `prisma generate --schema=src/prisma/schema.prisma && nest build`.
+`pnpm --filter @dobby-pet/api build` runs `prisma generate --schema=src/prisma/schema.prisma && nest build`.
 Prisma client generation is part of the build — schema changes must compile. Also run `lint` and `test`.
 
 ## Commands
 
 ```bash
-pnpm --filter @luppy/api dev               # watch mode
-pnpm --filter @luppy/api build             # prisma generate + nest build → dist/
-pnpm --filter @luppy/api lint
-pnpm --filter @luppy/api test              # jest (passWithNoTests)
-pnpm --filter @luppy/api prisma:generate
-pnpm --filter @luppy/api prisma:migrate
-pnpm --filter @luppy/api prisma:seed
-pnpm --filter @luppy/api openapi:export    # → <repo>/docs/openapi/{api.json,api.yaml}
+pnpm --filter @dobby-pet/api dev               # watch mode
+pnpm --filter @dobby-pet/api build             # prisma generate + nest build → dist/
+pnpm --filter @dobby-pet/api lint
+pnpm --filter @dobby-pet/api test              # jest (passWithNoTests)
+pnpm --filter @dobby-pet/api prisma:generate
+pnpm --filter @dobby-pet/api prisma:migrate
+pnpm --filter @dobby-pet/api prisma:seed
+pnpm --filter @dobby-pet/api openapi:export    # → <repo>/docs/openapi/{api.json,api.yaml}
 ```
 
 ## Env
@@ -110,7 +110,7 @@ See `.env.example`.
    ```
 2. Copy `.env.example` → `.env` and fill `DATABASE_URL` + `REDIS_URL`.
 3. `pnpm install` at the repo root (workspace deps).
-4. `pnpm --filter @luppy/api prisma:migrate` then `prisma:seed`
+4. `pnpm --filter @dobby-pet/api prisma:migrate` then `prisma:seed`
    (set `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` to bootstrap the first admin).
 
 ## When you change things here

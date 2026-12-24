@@ -25,9 +25,9 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuth, usePermissions } from '@/contexts/auth-context';
 import { APP_NAME, APP_LOGO_LETTER } from '@/lib/config';
 
-// Luppy navigation. `subject` gates visibility through usePermissions — set it
-// to 'all' for items everyone can see (Luppy's Person role — owner/breeder/vet
-// — isn't the same as the template's RBAC User.role, so all Luppy nav is
+// Dobby Pet navigation. `subject` gates visibility through usePermissions — set it
+// to 'all' for items everyone can see (Dobby Pet's Person role — owner/breeder/vet
+// — isn't the same as the template's RBAC User.role, so all Dobby Pet nav is
 // visible to any signed-in account; pages themselves render per-persona).
 const navItems = [
   { href: '/', label: 'Animalele mele', icon: PawPrint, subject: 'all' as const },

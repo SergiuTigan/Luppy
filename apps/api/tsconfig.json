@@ -1,5 +1,5 @@
 {
-  "extends": "@luppy/tsconfig/nestjs.json",
+  "extends": "@dobby-pet/tsconfig/nestjs.json",
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",

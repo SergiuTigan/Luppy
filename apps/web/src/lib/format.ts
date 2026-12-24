@@ -1,4 +1,4 @@
-// Date/weight formatting helpers for the Luppy domain. Locale is fixed to
+// Date/weight formatting helpers for the Dobby Pet domain. Locale is fixed to
 // ro-RO per docs/API_CONTRACT.md / fixtures.js `meta.locale`.
 import type { AnimalDobFields, DatePrecision } from './types';
 

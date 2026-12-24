@@ -11,7 +11,7 @@ import {
   Stethoscope,
   Scale,
 } from 'lucide-react';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { AnimalAvatar } from '@/components/animal-avatar';
 import { ProvenanceStamp } from '@/components/provenance-stamp';
@@ -38,7 +38,7 @@ function scopeLabel(scope: string) {
 
 export default function SharedAnimalPage() {
   const params = useParams<{ token: string }>();
-  const { data, isLoading } = useFetch(() => luppy.share.get(params.token), [params.token]);
+  const { data, isLoading } = useFetch(() => dobbyPet.share.get(params.token), [params.token]);
 
   return (
     <div className="min-h-screen bg-background">

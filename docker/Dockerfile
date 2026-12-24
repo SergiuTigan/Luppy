@@ -25,7 +25,7 @@ WORKDIR /app
 COPY --from=deps /app ./
 COPY . .
 RUN cd apps/api && pnpm exec prisma generate --schema=src/prisma/schema.prisma
-RUN pnpm --filter @luppy/api build
+RUN pnpm --filter @dobby-pet/api build
 
 # ── Stage 3 — Production image ──────────────────────────────
 FROM node:20-alpine AS production

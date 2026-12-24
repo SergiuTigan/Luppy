@@ -7,7 +7,7 @@ How to add a feature across the stack. The API leads; clients follow.
 Edit `apps/api/src/prisma/schema.prisma`, then:
 
 ```bash
-pnpm --filter @luppy/api prisma:migrate   # dev migration
+pnpm --filter @dobby-pet/api prisma:migrate   # dev migration
 ```
 
 ## 2. Vertical slice (API)
@@ -31,7 +31,7 @@ Add a module under `apps/api/src/modules/<domain>/`:
 ## 3. Shared contracts
 
 New enum or error code → add to `packages/shared-types` (`enums.ts` /
-`error-codes.ts`). Rebuild: `pnpm --filter @luppy/shared-types build`.
+`error-codes.ts`). Rebuild: `pnpm --filter @dobby-pet/shared-types build`.
 
 ## 4. Mirror into clients (by hand)
 
@@ -49,7 +49,7 @@ New enum or error code → add to `packages/shared-types` (`enums.ts` /
 Every platform you touched must build green:
 
 ```bash
-pnpm --filter @luppy/api build
+pnpm --filter @dobby-pet/api build
 pnpm --filter web build
 # iOS:    xcodebuild -project apps/ios/App.xcodeproj -scheme App build
 # Android: (cd apps/android && ./gradlew assembleProdDebug)

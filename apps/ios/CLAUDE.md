@@ -9,8 +9,8 @@ backend over REST (`/api/v1`) + Socket.IO (`/ws`).
 
 SwiftUI · Swift 5.9 · iOS 17.0 min · **`@Observable`** (Observation framework, NOT classic
 MVVM / `ObservableObject`) · async/await + **actor** services · `KeychainAccess` (tokens) ·
-`socket-io-client-swift` (realtime) · `Sentry` + `PostHog` (observability). Bundle id `dev.tigan.luppy`
-(test: `dev.tigan.luppy.test`). Project `App.xcodeproj` is **generated** from `project.yml`.
+`socket-io-client-swift` (realtime) · `Sentry` + `PostHog` (observability). Bundle id `dev.tigan.dobbypet`
+(test: `dev.tigan.dobbypet.test`). Project `App.xcodeproj` is **generated** from `project.yml`.
 
 ## ⚠️ `project.yml` is the source of truth
 
@@ -103,8 +103,8 @@ config in `project.yml`):
 
 | Scheme   | Configs                 | Bundle id            | `AppConfig.baseURL`            |
 |----------|-------------------------|----------------------|--------------------------------|
-| `App`    | Debug / Release         | `dev.tigan.luppy`      | `https://api.example.com`      |
-| `Testapp`| Debug-Test / Release-Test (define `API_TEST`) | `dev.tigan.luppy.test` | `https://api-test.example.com` |
+| `App`    | Debug / Release         | `dev.tigan.dobbypet`      | `https://api.example.com`      |
+| `Testapp`| Debug-Test / Release-Test (define `API_TEST`) | `dev.tigan.dobbypet.test` | `https://api-test.example.com` |
 
 Both hosts are **placeholders** — set real hosts in `Core/Config/AppConfig.swift`.
 

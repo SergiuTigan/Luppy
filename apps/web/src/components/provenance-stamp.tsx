@@ -4,7 +4,7 @@ import { provenanceMeta, provenanceHueClasses } from '@/lib/constants';
 import type { Provenance } from '@/lib/types';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-// The provenance stamp: the single most recurring visual element in Luppy.
+// The provenance stamp: the single most recurring visual element in Dobby Pet.
 // Every clinical record card carries one of five stamps describing how the
 // record entered the system. Hue + border "stroke" together make the state
 // legible without reading the label (see globals.css `[data-stamp-stroke]`

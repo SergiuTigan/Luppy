@@ -22,5 +22,5 @@ dependencyResolutionManagement {
 }
 
 // PLACEHOLDER: rename for your app.
-rootProject.name = "Luppy"
+rootProject.name = "DobbyPet"
 include(":app")

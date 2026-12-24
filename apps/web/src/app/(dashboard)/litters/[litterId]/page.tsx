@@ -12,7 +12,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { AlertTriangle, TrendingUp } from 'lucide-react';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -64,7 +64,7 @@ function buildChartData(litter: Litter, puppies: Puppy[], dayToday: number) {
 export default function LitterDetailPage() {
   const params = useParams<{ litterId: string }>();
   const { data: litter, isLoading } = useFetch(
-    () => luppy.litters.get(params.litterId),
+    () => dobbyPet.litters.get(params.litterId),
     [params.litterId],
   );
 
@@ -86,8 +86,8 @@ export default function LitterDetailPage() {
 // damId/sireId) is known — /litters/:id doesn't resolve them to nested
 // Animal objects (confirmed live), just raw FKs.
 function LitterDetailContent({ litter }: { litter: Litter }) {
-  const { data: dam } = useFetch(() => luppy.animals.get(litter.damId), [litter.damId]);
-  const { data: sire } = useFetch(() => luppy.animals.get(litter.sireId), [litter.sireId]);
+  const { data: dam } = useFetch(() => dobbyPet.animals.get(litter.damId), [litter.damId]);
+  const { data: sire } = useFetch(() => dobbyPet.animals.get(litter.sireId), [litter.sireId]);
 
   const puppies = litter.puppies ?? [];
   const hasWeights = puppies.some((p) => p.weights.length > 0);

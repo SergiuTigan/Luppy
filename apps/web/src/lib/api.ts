@@ -32,7 +32,7 @@ import type {
   Medication,
   Condition,
   Allergy,
-  LuppyDocument,
+  DobbyPetDocument,
   ShareLink,
   CreateShareLinkRequest,
   ShareLinkPublicPayload,
@@ -263,43 +263,44 @@ export const users = {
   reactivate: (id: string) => request<User>(`/api/v1/users/${id}/reactivate`, { method: 'PATCH' }),
 };
 
-// ========== Luppy domain ==========
-// Everything under /api/v1/luppy/*. Every route is scoped to the caller's
+// ========== Dobby Pet domain ==========
+// Everything under /api/v1/dobby-pet/*. Every route is scoped to the caller's
 // Account by JwtAuthGuard except `share.get`, which is public — see
 // docs/API_CONTRACT.md.
-const LUPPY = '/api/v1/luppy';
+const DOBBY_PET = '/api/v1/dobby-pet';
 
-export const luppy = {
+export const dobbyPet = {
   account: {
-    me: () => request<Account>(`${LUPPY}/account/me`),
+    me: () => request<Account>(`${DOBBY_PET}/account/me`),
   },
 
   animals: {
     list: (includeArchived = false) =>
-      request<Animal[]>(`${LUPPY}/animals${buildQuery({ includeArchived })}`),
-    get: (id: string) => request<Animal>(`${LUPPY}/animals/${id}`),
-    timeline: (id: string) => request<TimelineItem[]>(`${LUPPY}/animals/${id}/timeline`),
-    vaccinations: (id: string) => request<Vaccination[]>(`${LUPPY}/animals/${id}/vaccinations`),
-    labReports: (id: string) => request<LabReportSummary[]>(`${LUPPY}/animals/${id}/lab-reports`),
+      request<Animal[]>(`${DOBBY_PET}/animals${buildQuery({ includeArchived })}`),
+    get: (id: string) => request<Animal>(`${DOBBY_PET}/animals/${id}`),
+    timeline: (id: string) => request<TimelineItem[]>(`${DOBBY_PET}/animals/${id}/timeline`),
+    vaccinations: (id: string) => request<Vaccination[]>(`${DOBBY_PET}/animals/${id}/vaccinations`),
+    labReports: (id: string) =>
+      request<LabReportSummary[]>(`${DOBBY_PET}/animals/${id}/lab-reports`),
     labReport: (id: string, reportId: string) =>
-      request<LabReport>(`${LUPPY}/animals/${id}/lab-reports/${reportId}`),
+      request<LabReport>(`${DOBBY_PET}/animals/${id}/lab-reports/${reportId}`),
     analyteTrend: (id: string, analyteName: string) =>
       request<AnalyteTrendPoint[]>(
-        `${LUPPY}/animals/${id}/lab-reports/analytes/${encodeURIComponent(analyteName)}/trend`,
+        `${DOBBY_PET}/animals/${id}/lab-reports/analytes/${encodeURIComponent(analyteName)}/trend`,
       ),
-    weights: (id: string) => request<Weight[]>(`${LUPPY}/animals/${id}/weights`),
-    medications: (id: string) => request<Medication[]>(`${LUPPY}/animals/${id}/medications`),
-    conditions: (id: string) => request<Condition[]>(`${LUPPY}/animals/${id}/conditions`),
-    allergies: (id: string) => request<Allergy[]>(`${LUPPY}/animals/${id}/allergies`),
-    documents: (id: string) => request<LuppyDocument[]>(`${LUPPY}/animals/${id}/documents`),
+    weights: (id: string) => request<Weight[]>(`${DOBBY_PET}/animals/${id}/weights`),
+    medications: (id: string) => request<Medication[]>(`${DOBBY_PET}/animals/${id}/medications`),
+    conditions: (id: string) => request<Condition[]>(`${DOBBY_PET}/animals/${id}/conditions`),
+    allergies: (id: string) => request<Allergy[]>(`${DOBBY_PET}/animals/${id}/allergies`),
+    documents: (id: string) => request<DobbyPetDocument[]>(`${DOBBY_PET}/animals/${id}/documents`),
     breedingRecords: (id: string) =>
-      request<BreedingRecord[]>(`${LUPPY}/animals/${id}/breeding-records`),
-    healthTests: (id: string) => request<HealthTest[]>(`${LUPPY}/animals/${id}/health-tests`),
+      request<BreedingRecord[]>(`${DOBBY_PET}/animals/${id}/breeding-records`),
+    healthTests: (id: string) => request<HealthTest[]>(`${DOBBY_PET}/animals/${id}/health-tests`),
     shareLinks: {
-      list: (id: string) => request<ShareLink[]>(`${LUPPY}/animals/${id}/share-links`),
+      list: (id: string) => request<ShareLink[]>(`${DOBBY_PET}/animals/${id}/share-links`),
       create: (id: string, data: CreateShareLinkRequest) =>
         request<ShareLink>(
-          `${LUPPY}/animals/${id}/share-links`,
+          `${DOBBY_PET}/animals/${id}/share-links`,
           { method: 'POST', body: JSON.stringify(data) },
           201,
         ),
@@ -308,16 +309,16 @@ export const luppy = {
 
   shareLinks: {
     revoke: (linkId: string) =>
-      request<ShareLink>(`${LUPPY}/share-links/${linkId}/revoke`, { method: 'POST' }),
+      request<ShareLink>(`${DOBBY_PET}/share-links/${linkId}/revoke`, { method: 'POST' }),
   },
 
   litters: {
-    list: () => request<Litter[]>(`${LUPPY}/litters`),
-    get: (id: string) => request<Litter>(`${LUPPY}/litters/${id}`),
+    list: () => request<Litter[]>(`${DOBBY_PET}/litters`),
+    get: (id: string) => request<Litter>(`${DOBBY_PET}/litters/${id}`),
   },
 
   reminders: {
-    list: () => request<Reminder[]>(`${LUPPY}/reminders`),
+    list: () => request<Reminder[]>(`${DOBBY_PET}/reminders`),
   },
 
   /**
@@ -331,7 +332,7 @@ export const luppy = {
         typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
-      const res = await fetch(`${API_BASE}${LUPPY}/share/${token}`, { headers });
+      const res = await fetch(`${API_BASE}${DOBBY_PET}/share/${token}`, { headers });
       if (res.status === 404) return { state: 'not_found' };
       if (!res.ok) throw new ApiError(res.status);
       return res.json();

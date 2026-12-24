@@ -1,5 +1,5 @@
 {
-  "name": "@luppy/api",
+  "name": "@dobby-pet/api",
   "version": "0.0.0",
   "private": true,
   "scripts": {
@@ -47,9 +47,9 @@
     "uuid": "^11.0.3"
   },
   "devDependencies": {
-    "@luppy/eslint-config": "workspace:*",
-    "@luppy/shared-types": "workspace:*",
-    "@luppy/tsconfig": "workspace:*",
+    "@dobby-pet/eslint-config": "workspace:*",
+    "@dobby-pet/shared-types": "workspace:*",
+    "@dobby-pet/tsconfig": "workspace:*",
     "@nestjs/cli": "^10.4.9",
     "@nestjs/schematics": "^10.2.3",
     "@nestjs/testing": "^10.4.15",

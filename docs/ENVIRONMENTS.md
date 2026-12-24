@@ -3,17 +3,17 @@
 Two **fully isolated** stacks on one server (distinct project names, containers,
 volumes, networks, host ports). Replace placeholders per project.
 
-| Layer             | Prod                   | Test                           |
-| ----------------- | ---------------------- | ------------------------------ |
-| API               | api.example.com        | api-test.example.com           |
-| Web               | app.example.com        | luppy-test.example.com         |
-| Compose project   | `luppy-prod`           | `luppy-test`                   |
-| Postgres (host)   | 5434                   | 5435                           |
-| Redis (host)      | 6380                   | 6381                           |
-| MinIO (host)      | 9002/9003              | 9004/9005                      |
-| API (host)        | 3001 → 3000            | 3002 → 3000                    |
-| iOS scheme/bundle | App / dev.tigan.luppy  | Testapp / dev.tigan.luppy.test |
-| Android flavor    | prod / com.tigan.luppy | test / com.tigan.luppy.test    |
+| Layer             | Prod                      | Test                              |
+| ----------------- | ------------------------- | --------------------------------- |
+| API               | api.example.com           | api-test.example.com              |
+| Web               | app.example.com           | dobby-pet-test.example.com        |
+| Compose project   | `dobby-pet-prod`          | `dobby-pet-test`                  |
+| Postgres (host)   | 5434                      | 5435                              |
+| Redis (host)      | 6380                      | 6381                              |
+| MinIO (host)      | 9002/9003                 | 9004/9005                         |
+| API (host)        | 3001 → 3000               | 3002 → 3000                       |
+| iOS scheme/bundle | App / dev.tigan.dobbypet  | Testapp / dev.tigan.dobbypet.test |
+| Android flavor    | prod / com.tigan.dobbypet | test / com.tigan.dobbypet.test    |
 
 ## Branch → environment
 

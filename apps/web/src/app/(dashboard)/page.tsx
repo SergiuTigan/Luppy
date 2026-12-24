@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { PawPrint, Archive, AlertCircle } from 'lucide-react';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { PageHeader } from '@/components/page-header';
 import { AnimalAvatar } from '@/components/animal-avatar';
@@ -50,8 +50,8 @@ function AnimalCard({ animal, archived }: { animal: AnimalSummary; archived?: bo
 }
 
 export default function HouseholdPage() {
-  const { data: account, isLoading, error } = useFetch(() => luppy.account.me(), []);
-  const { data: reminders } = useFetch(() => luppy.reminders.list(), []);
+  const { data: account, isLoading, error } = useFetch(() => dobbyPet.account.me(), []);
+  const { data: reminders } = useFetch(() => dobbyPet.reminders.list(), []);
   const holderName = account?.members.find((m) => m.personId === account.holderId)?.name;
 
   return (

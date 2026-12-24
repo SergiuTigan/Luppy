@@ -1,4 +1,4 @@
-// Luppy fixture set — canonical prototype data.
+// Dobby Pet fixture set — canonical prototype data.
 // Every prototype from this point uses this and only this.
 // If a screen shows data that is not in here, that is a defect.
 //
@@ -946,7 +946,7 @@ export const conditions = [
     status: 'monitored',
     provenance: 'vet',
     by: 'p_ionescu',
-    note: 'Deliberately phrased as monitoring, not as a diagnosis. Luppy reports; the vet interprets.',
+    note: 'Deliberately phrased as monitoring, not as a diagnosis. Dobby Pet reports; the vet interprets.',
   },
 ];
 

@@ -10,7 +10,7 @@ new app, then add your pages and restyle the design tokens.
 - Tailwind CSS v4 + `@base-ui/react` (shadcn-style primitives)
 - `next-themes` (dark mode) · `sonner` (toasts) · `lucide-react` (icons)
 - Sentry + PostHog (both fully opt-in / no-op when unconfigured)
-- `@luppy/shared-types` (workspace package — shared enums + error codes)
+- `@dobby-pet/shared-types` (workspace package — shared enums + error codes)
 
 ## Getting started
 

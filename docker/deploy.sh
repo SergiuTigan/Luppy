@@ -19,7 +19,7 @@ SERVER_USER="${DEPLOY_USER:-root}"
 REMOTE_DIR="${DEPLOY_REMOTE_DIR:-/opt/app}"
 COMPOSE_FILE="docker/docker-compose.prod.yml"
 ENV_FILE="docker/.env.production"
-JWT_VOLUME="luppy-prod-jwt-keys"
+JWT_VOLUME="dobby-pet-prod-jwt-keys"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -62,7 +62,7 @@ echo "[4/4] Applying schema..."
 ssh "${SERVER_USER}@${SERVER}" "cd ${REMOTE_DIR} && docker compose -f ${COMPOSE_FILE} --env-file ${ENV_FILE} exec -T api pnpm exec prisma db push --schema=apps/api/src/prisma/schema.prisma --skip-generate"
 if [ "$RUN_SEED" = true ]; then
   echo "   Running bootstrap seed..."
-  ssh "${SERVER_USER}@${SERVER}" "cd ${REMOTE_DIR} && docker compose -f ${COMPOSE_FILE} --env-file ${ENV_FILE} exec -T api pnpm --filter @luppy/api prisma:seed"
+  ssh "${SERVER_USER}@${SERVER}" "cd ${REMOTE_DIR} && docker compose -f ${COMPOSE_FILE} --env-file ${ENV_FILE} exec -T api pnpm --filter @dobby-pet/api prisma:seed"
 fi
 
 echo "✓ Deploy complete."

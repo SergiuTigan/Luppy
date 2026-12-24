@@ -12,7 +12,7 @@ import {
   History,
 } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -73,10 +73,10 @@ function timelineHref(animalId: string, item: TimelineItem): string {
 export default function AnimalOverviewPage() {
   const { animal } = useAnimal();
   const { data: timeline, isLoading } = useFetch(
-    () => luppy.animals.timeline(animal.id),
+    () => dobbyPet.animals.timeline(animal.id),
     [animal.id],
   );
-  const { data: allergies } = useFetch(() => luppy.animals.allergies(animal.id), [animal.id]);
+  const { data: allergies } = useFetch(() => dobbyPet.animals.allergies(animal.id), [animal.id]);
 
   const emergencyAllergies = (allergies ?? []).filter((a) => a.showOnEmergencyCard);
 

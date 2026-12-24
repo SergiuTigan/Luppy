@@ -12,7 +12,7 @@ import {
   ReferenceArea,
 } from 'recharts';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,7 +49,7 @@ export default function AnalyteTrendPage() {
   const analyteName = decodeURIComponent(params.analyte);
 
   const { data: points, isLoading } = useFetch(
-    () => luppy.animals.analyteTrend(animal.id, analyteName),
+    () => dobbyPet.animals.analyteTrend(animal.id, analyteName),
     [animal.id, analyteName],
   );
 

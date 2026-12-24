@@ -1,6 +1,6 @@
 # Explicit project name — prevents collision with the test stack (which also
-# lives under a .../docker/ dir). RENAME "luppy-prod" per project.
-name: luppy-prod
+# lives under a .../docker/ dir). RENAME "dobby-pet-prod" per project.
+name: dobby-pet-prod
 
 # Production stack for the API.
 # Usage: docker compose -f docker/docker-compose.prod.yml --env-file docker/.env.production up -d --build
@@ -11,7 +11,7 @@ name: luppy-prod
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: luppy-prod-postgres
+    container_name: dobby-pet-prod-postgres
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -28,11 +28,11 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - luppy-prod-network
+      - dobby-pet-prod-network
 
   redis:
     image: redis:7-alpine
-    container_name: luppy-prod-redis
+    container_name: dobby-pet-prod-redis
     restart: always
     ports:
       - '6380:6379'
@@ -46,11 +46,11 @@ services:
       retries: 5
       start_period: 10s
     networks:
-      - luppy-prod-network
+      - dobby-pet-prod-network
 
   minio:
     image: minio/minio:latest
-    container_name: luppy-prod-minio
+    container_name: dobby-pet-prod-minio
     restart: always
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -68,13 +68,13 @@ services:
       retries: 5
       start_period: 15s
     networks:
-      - luppy-prod-network
+      - dobby-pet-prod-network
 
   api:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    container_name: luppy-prod-api
+    container_name: dobby-pet-prod-api
     restart: always
     ports:
       - '3001:3000'
@@ -116,20 +116,20 @@ services:
       minio:
         condition: service_healthy
     networks:
-      - luppy-prod-network
+      - dobby-pet-prod-network
 
 volumes:
   postgres-data:
-    name: luppy-prod-postgres-data
+    name: dobby-pet-prod-postgres-data
   redis-data:
-    name: luppy-prod-redis-data
+    name: dobby-pet-prod-redis-data
   minio-data:
-    name: luppy-prod-minio-data
+    name: dobby-pet-prod-minio-data
   jwt-keys:
-    name: luppy-prod-jwt-keys
+    name: dobby-pet-prod-jwt-keys
     external: true
 
 networks:
-  luppy-prod-network:
-    name: luppy-prod-network
+  dobby-pet-prod-network:
+    name: dobby-pet-prod-network
     driver: bridge

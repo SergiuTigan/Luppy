@@ -2,7 +2,7 @@
 
 import { FileText, FileWarning, ImageIcon } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,7 +20,7 @@ const extractionVariant = {
 export default function DocumentsPage() {
   const { animal } = useAnimal();
   const { data: documents, isLoading } = useFetch(
-    () => luppy.animals.documents(animal.id),
+    () => dobbyPet.animals.documents(animal.id),
     [animal.id],
   );
 

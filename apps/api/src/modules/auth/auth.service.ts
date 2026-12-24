@@ -2,7 +2,7 @@ import { Injectable, Logger, UnauthorizedException, ForbiddenException } from '@
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AccountStatus } from '@prisma/client';
-import { ErrorCode } from '@luppy/shared-types';
+import { ErrorCode } from '@dobby-pet/shared-types';
 import * as argon2 from 'argon2';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -15,7 +15,7 @@ const MAX_FAILED_LOGIN_ATTEMPTS = 5;
  * AuthService — login, refresh-token rotation, logout, and current-user lookup.
  *
  * Error messages are Romanian-friendly but generic; machine-readable codes come
- * from @luppy/shared-types `ErrorCode` and surface in the standard error envelope.
+ * from @dobby-pet/shared-types `ErrorCode` and surface in the standard error envelope.
  */
 @Injectable()
 export class AuthService {

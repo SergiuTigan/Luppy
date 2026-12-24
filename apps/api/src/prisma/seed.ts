@@ -1,6 +1,6 @@
 import { PrismaClient, AccountStatus } from '@prisma/client';
 import * as argon2 from 'argon2';
-import { seedLuppy } from './seed-luppy';
+import { seedDobbyPet } from './seed-dobby-pet';
 
 /**
  * Production bootstrap seed — idempotent, non-destructive.
@@ -44,7 +44,7 @@ const ROLE_DEFINITIONS: SeedRole[] = [
     permissions: [
       { action: 'read', subject: 'User' },
       { action: 'read', subject: 'Organization' },
-      // Luppy domain — member role gets read access to all domain subjects;
+      // Dobby Pet domain — member role gets read access to all domain subjects;
       // ShareLink also gets create/update (create a link, revoke a link).
       // Row-level scoping (which accounts/animals a member can reach) is
       // enforced in the service layer, not here — see AccountAccessService.
@@ -155,7 +155,7 @@ async function main() {
   const roleIds = await seedRoles();
   await seedAdminUser(roleIds);
   await seedOrganization();
-  await seedLuppy(prisma);
+  await seedDobbyPet(prisma);
 
   console.log('\nSeeding complete!');
 }

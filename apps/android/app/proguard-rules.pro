@@ -15,8 +15,8 @@
 }
 
 # Keep DTOs / domain models (PLACEHOLDER package — update if you rename the package)
--keep class com.tigan.luppy.data.remote.dto.** { *; }
--keep class com.tigan.luppy.domain.model.** { *; }
+-keep class com.tigan.dobbypet.data.remote.dto.** { *; }
+-keep class com.tigan.dobbypet.domain.model.** { *; }
 
 # OkHttp
 -dontwarn okhttp3.**

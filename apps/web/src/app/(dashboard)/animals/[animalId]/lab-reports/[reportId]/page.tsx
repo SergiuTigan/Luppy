@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { TrendingUp, AlertTriangle } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,7 +16,7 @@ export default function LabReportDetailPage() {
   const { animal } = useAnimal();
   const params = useParams<{ reportId: string }>();
   const { data: report, isLoading } = useFetch(
-    () => luppy.animals.labReport(animal.id, params.reportId),
+    () => dobbyPet.animals.labReport(animal.id, params.reportId),
     [animal.id, params.reportId],
   );
 

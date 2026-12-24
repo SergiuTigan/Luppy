@@ -3,7 +3,7 @@
 // Generic client-side data-fetching hook.
 //
 // The template's auth tokens live in localStorage (client-only, see
-// apps/web/CLAUDE.md), so every page that reads a protected Luppy resource
+// apps/web/CLAUDE.md), so every page that reads a protected Dobby Pet resource
 // through src/lib/api.ts must run on the client — there is no cookie for a
 // Server Component to forward. This hook centralizes the loading/error/data
 // dance so pages stay small.

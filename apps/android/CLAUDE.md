@@ -15,7 +15,7 @@ JDK 17. Versions pinned in `gradle/libs.versions.toml`.
 ## Layout
 
 ```
-app/src/main/java/com/tigan/luppy/         # PLACEHOLDER package — rename for your app
+app/src/main/java/com/tigan/dobbypet/         # PLACEHOLDER package — rename for your app
 ├── AppApplication.kt       @HiltAndroidApp, Timber + Analytics init
 ├── MainActivity.kt         Single activity, Compose entry → AppNavHost
 ├── data/
@@ -57,8 +57,8 @@ app/src/main/java/com/tigan/luppy/         # PLACEHOLDER package — rename for 
 
 | Flavor | applicationId          | Label      | `BuildConfig.BASE_URL`         |
 | ------ | ---------------------- | ---------- | ------------------------------ |
-| `prod` | `com.tigan.luppy`      | `App`      | `https://api.example.com`      |
-| `test` | `com.tigan.luppy.test` | `App Test` | `https://api-test.example.com` |
+| `prod` | `com.tigan.dobbypet`      | `Dobby Pet`      | `https://api.example.com`      |
+| `test` | `com.tigan.dobbypet.test` | `Dobby Pet Test` | `https://api-test.example.com` |
 
 `debug` builds additionally suffix `.debug`, so prod-debug + test-debug install side by side. Build a
 specific variant: `./gradlew assembleProdDebug` / `assembleTestDebug`.
@@ -134,7 +134,7 @@ of the pnpm/turbo graph — build with Gradle / Android Studio.
    (not committed by the template).
 2. Copy `local.properties.example` → `local.properties`; set `sdk.dir` and (optionally) the Sentry /
    PostHog keys.
-3. Rename the package `com.tigan.luppy` (namespace + `applicationId` in `app/build.gradle.kts`, the
-   `java/com/tigan/luppy` source folders, the proguard `-keep` rules, and `rootProject.name` in
+3. Rename the package `com.tigan.dobbypet` (namespace + `applicationId` in `app/build.gradle.kts`, the
+   `java/com/tigan/dobbypet` source folders, the proguard `-keep` rules, and `rootProject.name` in
    `settings.gradle.kts`).
 4. Set real `BASE_URL`s and app labels per flavor; replace the placeholder theme + launcher icon.

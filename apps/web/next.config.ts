@@ -3,7 +3,7 @@ import { withSentryConfig } from '@sentry/nextjs';
 
 const nextConfig: NextConfig = {
   // Transpile the workspace package so its TS source is compiled by this app.
-  transpilePackages: ['@luppy/shared-types'],
+  transpilePackages: ['@dobby-pet/shared-types'],
 };
 
 // withSentryConfig is safe with no DSN/auth token: source-map upload only runs

@@ -259,7 +259,7 @@ paths:
           description: A dependency is unavailable
       tags:
         - health
-  /api/v1/luppy/account/me:
+  /api/v1/dobby-pet/account/me:
     get:
       operationId: AccountController_me
       summary: Get the current account
@@ -273,10 +273,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/AccountResponseDto'
       tags:
-        - luppy-account
+        - dobby-pet-account
       security:
         - bearer: []
-  /api/v1/luppy/animals:
+  /api/v1/dobby-pet/animals:
     get:
       operationId: AnimalsController_findAll
       summary: List animals for the current account
@@ -298,10 +298,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/AnimalResponseDto'
       tags:
-        - luppy-animals
+        - dobby-pet-animals
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}:
+  /api/v1/dobby-pet/animals/{id}:
     get:
       operationId: AnimalsController_findOne
       summary: Get one animal
@@ -319,10 +319,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/AnimalResponseDto'
       tags:
-        - luppy-animals
+        - dobby-pet-animals
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/timeline:
+  /api/v1/dobby-pet/animals/{id}/timeline:
     get:
       operationId: AnimalsController_timeline
       summary: Merged clinical timeline
@@ -343,10 +343,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/TimelineItemDto'
       tags:
-        - luppy-animals
+        - dobby-pet-animals
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/vaccinations:
+  /api/v1/dobby-pet/animals/{id}/vaccinations:
     get:
       operationId: VaccinationsController_findAll
       summary: List an animal's vaccinations
@@ -366,10 +366,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/VaccinationResponseDto'
       tags:
-        - luppy-vaccinations
+        - dobby-pet-vaccinations
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/lab-reports:
+  /api/v1/dobby-pet/animals/{id}/lab-reports:
     get:
       operationId: LabReportsController_findAll
       summary: List an animal's lab reports (summary, no analytes)
@@ -389,10 +389,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/LabReportResponseDto'
       tags:
-        - luppy-lab-reports
+        - dobby-pet-lab-reports
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/lab-reports/analytes/{name}/trend:
+  /api/v1/dobby-pet/animals/{id}/lab-reports/analytes/{name}/trend:
     get:
       operationId: LabReportsController_trend
       summary: Trend of one analyte across all of an animal's reports, oldest to newest
@@ -417,10 +417,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/AnalyteTrendPointDto'
       tags:
-        - luppy-lab-reports
+        - dobby-pet-lab-reports
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/lab-reports/{reportId}:
+  /api/v1/dobby-pet/animals/{id}/lab-reports/{reportId}:
     get:
       operationId: LabReportsController_findOne
       summary: One lab report with analytes[]
@@ -443,10 +443,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabReportDetailResponseDto'
       tags:
-        - luppy-lab-reports
+        - dobby-pet-lab-reports
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/weights:
+  /api/v1/dobby-pet/animals/{id}/weights:
     get:
       operationId: WeightsController_findAll
       summary: List an animal's weights, oldest to newest
@@ -466,10 +466,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/WeightResponseDto'
       tags:
-        - luppy-weights
+        - dobby-pet-weights
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/medications:
+  /api/v1/dobby-pet/animals/{id}/medications:
     get:
       operationId: MedicationsController_findAll
       summary: List an animal's medications
@@ -489,10 +489,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/MedicationResponseDto'
       tags:
-        - luppy-medications
+        - dobby-pet-medications
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/conditions:
+  /api/v1/dobby-pet/animals/{id}/conditions:
     get:
       operationId: ConditionsController_findAll
       summary: List an animal's conditions
@@ -512,10 +512,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/ConditionResponseDto'
       tags:
-        - luppy-conditions
+        - dobby-pet-conditions
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/allergies:
+  /api/v1/dobby-pet/animals/{id}/allergies:
     get:
       operationId: AllergiesController_findAll
       summary: List an animal's allergies
@@ -535,10 +535,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/AllergyResponseDto'
       tags:
-        - luppy-allergies
+        - dobby-pet-allergies
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/documents:
+  /api/v1/dobby-pet/animals/{id}/documents:
     get:
       operationId: DocumentsController_findAll
       summary: List an animal's documents
@@ -559,10 +559,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/DocumentResponseDto'
       tags:
-        - luppy-documents
+        - dobby-pet-documents
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/breeding-records:
+  /api/v1/dobby-pet/animals/{id}/breeding-records:
     get:
       operationId: BreedingRecordsController_findAll
       summary: List an animal's breeding records
@@ -582,10 +582,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/BreedingRecordResponseDto'
       tags:
-        - luppy-breeding-records
+        - dobby-pet-breeding-records
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/health-tests:
+  /api/v1/dobby-pet/animals/{id}/health-tests:
     get:
       operationId: HealthTestsController_findAll
       summary: List an animal's health tests
@@ -605,10 +605,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/HealthTestResponseDto'
       tags:
-        - luppy-health-tests
+        - dobby-pet-health-tests
       security:
         - bearer: []
-  /api/v1/luppy/animals/{id}/share-links:
+  /api/v1/dobby-pet/animals/{id}/share-links:
     get:
       operationId: AnimalShareLinksController_findAll
       summary: List an animal's share links
@@ -628,7 +628,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/ShareLinkResponseDto'
       tags:
-        - luppy-sharing
+        - dobby-pet-sharing
       security:
         - bearer: []
     post:
@@ -654,10 +654,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShareLinkResponseDto'
       tags:
-        - luppy-sharing
+        - dobby-pet-sharing
       security:
         - bearer: []
-  /api/v1/luppy/share-links/{linkId}/revoke:
+  /api/v1/dobby-pet/share-links/{linkId}/revoke:
     post:
       operationId: ShareLinksController_revoke
       summary: Revoke a share link (sets status REVOKED)
@@ -675,10 +675,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShareLinkResponseDto'
       tags:
-        - luppy-sharing
+        - dobby-pet-sharing
       security:
         - bearer: []
-  /api/v1/luppy/share/{token}:
+  /api/v1/dobby-pet/share/{token}:
     get:
       operationId: ShareController_getByToken
       summary: Public share-link landing lookup
@@ -697,8 +697,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShareViewResponseDto'
       tags:
-        - luppy-sharing
-  /api/v1/luppy/litters:
+        - dobby-pet-sharing
+  /api/v1/dobby-pet/litters:
     get:
       operationId: LittersController_findAll
       summary: List litters for the current account
@@ -713,10 +713,10 @@ paths:
                 items:
                   $ref: '#/components/schemas/LitterResponseDto'
       tags:
-        - luppy-litters
+        - dobby-pet-litters
       security:
         - bearer: []
-  /api/v1/luppy/litters/{id}:
+  /api/v1/dobby-pet/litters/{id}:
     get:
       operationId: LittersController_findOne
       summary: One litter with puppies[] (each with weights[]) and corridor
@@ -734,10 +734,10 @@ paths:
               schema:
                 $ref: '#/components/schemas/LitterDetailResponseDto'
       tags:
-        - luppy-litters
+        - dobby-pet-litters
       security:
         - bearer: []
-  /api/v1/luppy/reminders:
+  /api/v1/dobby-pet/reminders:
     get:
       operationId: RemindersController_findAll
       summary: Account-wide reminders
@@ -753,7 +753,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReminderResponseDto'
       tags:
-        - luppy-reminders
+        - dobby-pet-reminders
       security:
         - bearer: []
 info:

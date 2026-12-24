@@ -15,7 +15,7 @@ import { Request, Response } from 'express';
  *
  * `errorCode` is machine-readable — throw with
  *   `new XException({ message, errorCode: ErrorCode.* })`
- * (from @luppy/shared-types) to set it explicitly.
+ * (from @dobby-pet/shared-types) to set it explicitly.
  */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {

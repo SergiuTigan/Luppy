@@ -19,11 +19,11 @@ fun obsProp(name: String): String =
 
 android {
     // PLACEHOLDER: rename the package for your app (also rename the java/ source folders).
-    namespace = "com.tigan.luppy"
+    namespace = "com.tigan.dobbypet"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.tigan.luppy"
+        applicationId = "com.tigan.dobbypet"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
@@ -44,22 +44,22 @@ android {
 
     // Two environments → two installable apps (different applicationId + label).
     // PLACEHOLDER base URLs — point these at your real API hosts.
-    //   prod → App        (api.example.com)
-    //   test → App Test    (api-test.example.com), applicationId suffixed .test
+    //   prod → Dobby Pet      (api.example.com)
+    //   test → Dobby Pet Test (api-test.example.com), applicationId suffixed .test
     flavorDimensions += "env"
     productFlavors {
         create("prod") {
             dimension = "env"
             isDefault = true
             buildConfigField("String", "BASE_URL", "\"https://api.example.com\"")
-            resValue("string", "app_name", "App")
+            resValue("string", "app_name", "Dobby Pet")
         }
         create("test") {
             dimension = "env"
             applicationIdSuffix = ".test"
             versionNameSuffix = "-test"
             buildConfigField("String", "BASE_URL", "\"https://api-test.example.com\"")
-            resValue("string", "app_name", "App Test")
+            resValue("string", "app_name", "Dobby Pet Test")
         }
     }
 

@@ -2,7 +2,7 @@
 
 import { Pill, Stethoscope, AlertCircle } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,15 +15,15 @@ import { formatDate } from '@/lib/format';
 export default function MedicationsPage() {
   const { animal } = useAnimal();
   const { data: medications, isLoading: loadingMeds } = useFetch(
-    () => luppy.animals.medications(animal.id),
+    () => dobbyPet.animals.medications(animal.id),
     [animal.id],
   );
   const { data: conditions, isLoading: loadingConditions } = useFetch(
-    () => luppy.animals.conditions(animal.id),
+    () => dobbyPet.animals.conditions(animal.id),
     [animal.id],
   );
   const { data: allergies, isLoading: loadingAllergies } = useFetch(
-    () => luppy.animals.allergies(animal.id),
+    () => dobbyPet.animals.allergies(animal.id),
     [animal.id],
   );
 

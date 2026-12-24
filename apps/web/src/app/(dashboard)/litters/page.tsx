@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Baby, ChevronRight } from 'lucide-react';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,11 +11,11 @@ import { EmptyState } from '@/components/empty-state';
 import { formatDate } from '@/lib/format';
 
 export default function LittersPage() {
-  const { data: litters, isLoading } = useFetch(() => luppy.litters.list(), []);
+  const { data: litters, isLoading } = useFetch(() => dobbyPet.litters.list(), []);
   // Neither /litters nor /litters/:id resolves damId/sireId to a nested
   // Animal (confirmed live) — resolve display names from the account's own
   // animal list instead.
-  const { data: animals } = useFetch(() => luppy.animals.list(), []);
+  const { data: animals } = useFetch(() => dobbyPet.animals.list(), []);
   const nameOf = (id: string) => animals?.find((a) => a.id === id)?.callName ?? '—';
 
   return (

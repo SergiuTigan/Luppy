@@ -21,7 +21,7 @@
 - **Shared enums + error codes** live in `packages/shared-types` and are re-mapped
   per client. The API returns a standard error envelope:
   `{ statusCode, errorCode, message, correlationId, timestamp }`.
-- OpenAPI is exported (`pnpm --filter @luppy/api openapi:export` → `docs/openapi/`)
+- OpenAPI is exported (`pnpm --filter @dobby-pet/api openapi:export` → `docs/openapi/`)
   for reference, not codegen.
 
 ## Identity model (generic core)

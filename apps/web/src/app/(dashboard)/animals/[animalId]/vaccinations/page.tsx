@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Syringe, AlertTriangle } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,7 +23,7 @@ import type { Vaccination } from '@/lib/types';
 export default function VaccinationsPage() {
   const { animal } = useAnimal();
   const { data: vaccinations, isLoading } = useFetch(
-    () => luppy.animals.vaccinations(animal.id),
+    () => dobbyPet.animals.vaccinations(animal.id),
     [animal.id],
   );
   const [selected, setSelected] = useState<Vaccination | null>(null);

@@ -19,7 +19,7 @@ datasource db {
 // Enums
 // ============================================================================
 
-/// Lifecycle status of a user account. Mirrors @luppy/shared-types AccountStatus.
+/// Lifecycle status of a user account. Mirrors @dobby-pet/shared-types AccountStatus.
 enum AccountStatus {
   ACTIVE
   INVITED
@@ -119,7 +119,7 @@ model Organization {
 }
 
 // ============================================================================
-// Luppy domain — pet health records
+// Dobby Pet domain — pet health records
 // ============================================================================
 // Source of truth for the domain: docs/design/fixtures.js (Claude Design
 // project a1c7148c-9625-491f-9543-b30f0f308649). Every enum/shape below

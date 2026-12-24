@@ -15,10 +15,10 @@ RUN_SEED=false
 
 SERVER="${DEPLOY_SERVER:-CHANGE_ME}"
 SERVER_USER="${DEPLOY_USER:-root}"
-REMOTE_DIR="${DEPLOY_REMOTE_DIR_TEST:-/opt/luppy-test}"
+REMOTE_DIR="${DEPLOY_REMOTE_DIR_TEST:-/opt/dobby-pet-test}"
 COMPOSE_FILE="docker/docker-compose.test.yml"
 ENV_FILE="docker/.env.test"
-JWT_VOLUME="luppy-test-jwt-keys"
+JWT_VOLUME="dobby-pet-test-jwt-keys"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -41,7 +41,7 @@ if docker volume inspect "$JWT_VOLUME" >/dev/null 2>&1; then
   EXISTS=$(docker run --rm -v "$JWT_VOLUME":/keys alpine sh -c 'test -f /keys/jwt-private.pem && echo yes || echo no')
   [ "$EXISTS" = "yes" ] && { echo "   keys present, skipping."; exit 0; }
 fi
-TMP="/tmp/luppy-test-jwt-keys"; mkdir -p "$TMP"
+TMP="/tmp/dobby-pet-test-jwt-keys"; mkdir -p "$TMP"
 openssl genrsa -out "$TMP/jwt-private.pem" 2048
 openssl rsa -in "$TMP/jwt-private.pem" -pubout -out "$TMP/jwt-public.pem"
 docker volume create "$JWT_VOLUME" >/dev/null 2>&1 || true
@@ -57,7 +57,7 @@ echo "[4/4] Applying schema..."
 ssh "${SERVER_USER}@${SERVER}" "cd ${REMOTE_DIR} && docker compose -f ${COMPOSE_FILE} --env-file ${ENV_FILE} exec -T api pnpm exec prisma db push --schema=apps/api/src/prisma/schema.prisma --skip-generate"
 if [ "$RUN_SEED" = true ]; then
   echo "   Running bootstrap seed..."
-  ssh "${SERVER_USER}@${SERVER}" "cd ${REMOTE_DIR} && docker compose -f ${COMPOSE_FILE} --env-file ${ENV_FILE} exec -T api pnpm --filter @luppy/api prisma:seed"
+  ssh "${SERVER_USER}@${SERVER}" "cd ${REMOTE_DIR} && docker compose -f ${COMPOSE_FILE} --env-file ${ENV_FILE} exec -T api pnpm --filter @dobby-pet/api prisma:seed"
 fi
 
 echo "✓ Test deploy complete."

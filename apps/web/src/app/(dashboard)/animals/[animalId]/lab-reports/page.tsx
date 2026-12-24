@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { FlaskConical, ChevronRight } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,7 +14,7 @@ import { formatDateTime } from '@/lib/format';
 export default function LabReportsPage() {
   const { animal } = useAnimal();
   const { data: reports, isLoading } = useFetch(
-    () => luppy.animals.labReports(animal.id),
+    () => dobbyPet.animals.labReports(animal.id),
     [animal.id],
   );
 

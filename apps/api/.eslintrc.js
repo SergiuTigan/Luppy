@@ -1,5 +1,5 @@
 module.exports = {
-  extends: ['@luppy/eslint-config'],
+  extends: ['@dobby-pet/eslint-config'],
   parserOptions: {
     project: 'tsconfig.json',
     tsconfigRootDir: __dirname,
@@ -13,7 +13,7 @@ module.exports = {
       // has to be hand-typed, plus the seed script that walks it — both are
       // one-shot data-loading code, not app logic, so the stricter app rules
       // (which the app code in modules/ meets in full) don't apply here.
-      files: ['src/prisma/luppy-fixtures.ts', 'src/prisma/seed-luppy.ts'],
+      files: ['src/prisma/dobby-pet-fixtures.ts', 'src/prisma/seed-dobby-pet.ts'],
       rules: {
         '@typescript-eslint/ban-ts-comment': 'off',
         '@typescript-eslint/no-non-null-assertion': 'off',

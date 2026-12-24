@@ -53,8 +53,8 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @luppy/api exec prisma generate --schema=src/prisma/schema.prisma
-      - run: pnpm --filter @luppy/api exec prisma db push --schema=src/prisma/schema.prisma --skip-generate
+      - run: pnpm --filter @dobby-pet/api exec prisma generate --schema=src/prisma/schema.prisma
+      - run: pnpm --filter @dobby-pet/api exec prisma db push --schema=src/prisma/schema.prisma --skip-generate
       - run: pnpm test
 
   build:

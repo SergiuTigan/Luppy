@@ -3,13 +3,13 @@ import OSLog
 
 /// File-based logger. Writes to Documents/app_logs/ folder.
 /// Read logs: open Files app → On My iPhone → App → app_logs/
-/// Or from terminal: `xcrun simctl get_app_container booted dev.tigan.luppy data`
+/// Or from terminal: `xcrun simctl get_app_container booted dev.tigan.dobbypet data`
 final class AppLogger: @unchecked Sendable {
     static let shared = AppLogger()
 
-    private let logger = Logger(subsystem: "dev.tigan.luppy", category: "App")
+    private let logger = Logger(subsystem: "dev.tigan.dobbypet", category: "App")
     private let logFileURL: URL
-    private let queue = DispatchQueue(label: "dev.tigan.luppy.logger")
+    private let queue = DispatchQueue(label: "dev.tigan.dobbypet.logger")
 
     private init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

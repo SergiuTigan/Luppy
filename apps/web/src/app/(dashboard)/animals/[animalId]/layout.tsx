@@ -3,7 +3,7 @@
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { AnimalProvider } from '@/contexts/animal-context';
 import { AnimalAvatar } from '@/components/animal-avatar';
@@ -35,7 +35,7 @@ export default function AnimalLayout({ children }: { children: React.ReactNode }
     isLoading,
     error,
     refetch,
-  } = useFetch(() => luppy.animals.get(animalId), [animalId]);
+  } = useFetch(() => dobbyPet.animals.get(animalId), [animalId]);
 
   if (isLoading) {
     return (

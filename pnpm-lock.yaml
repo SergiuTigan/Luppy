@@ -120,13 +120,13 @@ importers:
         specifier: ^11.0.3
         version: 11.1.1
     devDependencies:
-      '@luppy/eslint-config':
+      '@dobby-pet/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@luppy/shared-types':
+      '@dobby-pet/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
-      '@luppy/tsconfig':
+      '@dobby-pet/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@nestjs/cli':
@@ -189,7 +189,7 @@ importers:
       '@base-ui/react':
         specifier: ^1.5.0
         version: 1.7.0(@types/react@19.2.18)(date-fns@4.4.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      '@luppy/shared-types':
+      '@dobby-pet/shared-types':
         specifier: workspace:^
         version: link:../../packages/shared-types
       '@sentry/nextjs':
@@ -283,10 +283,10 @@ importers:
 
   packages/shared-types:
     devDependencies:
-      '@luppy/eslint-config':
+      '@dobby-pet/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@luppy/tsconfig':
+      '@dobby-pet/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       eslint:

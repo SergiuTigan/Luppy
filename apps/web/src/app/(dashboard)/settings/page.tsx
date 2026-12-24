@@ -8,11 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 
 export default function SettingsPage() {
-  const { data: account } = useFetch(() => luppy.account.me(), []);
+  const { data: account } = useFetch(() => dobbyPet.account.me(), []);
 
   return (
     <div className="space-y-6">
@@ -71,7 +71,7 @@ export default function SettingsPage() {
                       confirmLabel="Elimină membrul"
                       onConfirm={() => {
                         // No DELETE /account/members endpoint in the current API
-                        // contract — this confirms the interaction per the Luppy
+                        // contract — this confirms the interaction per the Dobby Pet
                         // Final Sweep spec without faking a success it can't back.
                         toast.info('Eliminarea membrilor nu este încă disponibilă.');
                       }}

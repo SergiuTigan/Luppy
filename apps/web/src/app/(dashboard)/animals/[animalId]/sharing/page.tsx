@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Share2, Plus, Loader2, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy, ApiError } from '@/lib/api';
+import { dobbyPet, ApiError } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -47,7 +47,7 @@ export default function SharingPage() {
     data: links,
     isLoading,
     refetch,
-  } = useFetch(() => luppy.animals.shareLinks.list(animal.id), [animal.id]);
+  } = useFetch(() => dobbyPet.animals.shareLinks.list(animal.id), [animal.id]);
   const [createOpen, setCreateOpen] = useState(false);
   const [scopes, setScopes] = useState<string[]>(ALL_SCOPES.map((s) => s.value));
   const [expiresInHours, setExpiresInHours] = useState(72);
@@ -67,7 +67,7 @@ export default function SharingPage() {
     }
     setCreating(true);
     try {
-      await luppy.animals.shareLinks.create(animal.id, { expiresInHours, scopes });
+      await dobbyPet.animals.shareLinks.create(animal.id, { expiresInHours, scopes });
       toast.success('Linkul de partajare a fost creat.');
       setCreateOpen(false);
       refetch();
@@ -80,7 +80,7 @@ export default function SharingPage() {
 
   const handleRevoke = async (linkId: string) => {
     try {
-      await luppy.shareLinks.revoke(linkId);
+      await dobbyPet.shareLinks.revoke(linkId);
       toast.success('Linkul a fost revocat.');
       refetch();
     } catch (err) {

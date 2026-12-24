@@ -1,13 +1,13 @@
 # Test/staging stack — fully isolated from prod (distinct project name, container
-# names, volumes, network, and host ports). RENAME "luppy-test" per project.
-name: luppy-test
+# names, volumes, network, and host ports). RENAME "dobby-pet-test" per project.
+name: dobby-pet-test
 
 # Usage: docker compose -f docker/docker-compose.test.yml --env-file docker/.env.test up -d --build
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: luppy-test-postgres
+    container_name: dobby-pet-test-postgres
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -24,11 +24,11 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - luppy-test-network
+      - dobby-pet-test-network
 
   redis:
     image: redis:7-alpine
-    container_name: luppy-test-redis
+    container_name: dobby-pet-test-redis
     restart: always
     ports:
       - '6381:6379'
@@ -42,11 +42,11 @@ services:
       retries: 5
       start_period: 10s
     networks:
-      - luppy-test-network
+      - dobby-pet-test-network
 
   minio:
     image: minio/minio:latest
-    container_name: luppy-test-minio
+    container_name: dobby-pet-test-minio
     restart: always
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -64,13 +64,13 @@ services:
       retries: 5
       start_period: 15s
     networks:
-      - luppy-test-network
+      - dobby-pet-test-network
 
   api:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    container_name: luppy-test-api
+    container_name: dobby-pet-test-api
     restart: always
     ports:
       - '3002:3000'
@@ -112,20 +112,20 @@ services:
       minio:
         condition: service_healthy
     networks:
-      - luppy-test-network
+      - dobby-pet-test-network
 
 volumes:
   postgres-data:
-    name: luppy-test-postgres-data
+    name: dobby-pet-test-postgres-data
   redis-data:
-    name: luppy-test-redis-data
+    name: dobby-pet-test-redis-data
   minio-data:
-    name: luppy-test-minio-data
+    name: dobby-pet-test-minio-data
   jwt-keys:
-    name: luppy-test-jwt-keys
+    name: dobby-pet-test-jwt-keys
     external: true
 
 networks:
-  luppy-test-network:
-    name: luppy-test-network
+  dobby-pet-test-network:
+    name: dobby-pet-test-network
     driver: bridge

@@ -3,12 +3,12 @@
 //
 // These intentionally mirror the backend's response shapes by hand. Add your
 // own domain types below as the app grows. The shared enums + error codes live
-// in the workspace package `@luppy/shared-types` (single source of truth across
+// in the workspace package `@dobby-pet/shared-types` (single source of truth across
 // web / iOS / android / api) and are re-exported here for convenience.
 // ============================================
 
-export { AccountStatus, ErrorCode } from '@luppy/shared-types';
-import type { AccountStatus } from '@luppy/shared-types';
+export { AccountStatus, ErrorCode } from '@dobby-pet/shared-types';
+import type { AccountStatus } from '@dobby-pet/shared-types';
 
 // ---------- Pagination ----------
 /** A standard paginated list envelope returned by list endpoints. */
@@ -51,7 +51,7 @@ export interface AcceptInviteRequest {
 // ---------- Errors ----------
 /**
  * The typed shape of a thrown `ApiError` (see `src/lib/api.ts`). `code` mirrors
- * `ErrorCode` from `@luppy/shared-types` when the backend supplies one.
+ * `ErrorCode` from `@dobby-pet/shared-types` when the backend supplies one.
  */
 export interface ApiErrorShape {
   status: number;
@@ -108,7 +108,7 @@ export interface UserQuery extends PaginationQuery {
 }
 
 // ============================================================================
-// Luppy domain — pet health records.
+// Dobby Pet domain — pet health records.
 //
 // Mirrors `apps/api/src/prisma/schema.prisma` (source of truth) and
 // `docs/API_CONTRACT.md`. Enums are string unions rather than TS `enum`s
@@ -130,7 +130,7 @@ export type ShareLinkStatus = 'ACTIVE' | 'EXPIRED' | 'REVOKED';
 export type ReminderState = 'OVERDUE' | 'DUE' | 'UPCOMING';
 export type AnalyteFlag = 'above' | 'below' | 'no-range';
 
-export interface LuppyPerson {
+export interface DobbyPetPerson {
   id: string;
   name: string;
   role: PersonRole;
@@ -192,7 +192,7 @@ export interface Animal extends AnimalDobFields {
 /**
  * The lean shape embedded in `Account.animals`/`archivedAnimals` (from
  * `GET /account/me`) — confirmed to carry only these fields, notably NOT dob,
- * microchip, or registeredName. Use `luppy.animals.list()` / `.get()` (full
+ * microchip, or registeredName. Use `dobbyPet.animals.list()` / `.get()` (full
  * `Animal`) when those are needed.
  */
 export interface AnimalSummary {
@@ -242,7 +242,7 @@ export interface Vaccination {
   courseRole?: string | null;
   validUntil?: string | null;
   provenance: Provenance;
-  recordedBy?: LuppyPerson | null;
+  recordedBy?: DobbyPetPerson | null;
   /** Raw FK — the API does not resolve this to a nested Clinic object. */
   clinicId?: string | null;
   flag?: string | null;
@@ -270,7 +270,7 @@ export interface LabReportSummary {
   labName: string;
   sampledOn: string;
   title: string;
-  requestedBy?: LuppyPerson | null;
+  requestedBy?: DobbyPetPerson | null;
   provenance: Provenance;
   documentId?: string | null;
   analyteCount?: number;
@@ -300,7 +300,7 @@ export interface Weight {
   on: string;
   kg: number;
   provenance: Provenance;
-  recordedBy?: LuppyPerson | { name: string } | null;
+  recordedBy?: DobbyPetPerson | { name: string } | null;
   note?: string | null;
 }
 
@@ -311,7 +311,7 @@ export interface Condition {
   diagnosedOn: string;
   status: ConditionStatus;
   provenance: Provenance;
-  recordedBy?: LuppyPerson | null;
+  recordedBy?: DobbyPetPerson | null;
   note?: string | null;
 }
 
@@ -323,7 +323,7 @@ export interface Allergy {
   severity: string;
   recordedOn: string;
   provenance: Provenance;
-  recordedBy?: LuppyPerson | null;
+  recordedBy?: DobbyPetPerson | null;
   showOnEmergencyCard: boolean;
 }
 
@@ -338,11 +338,11 @@ export interface Medication {
   nextDue?: string | null;
   status: MedicationStatus;
   provenance: Provenance;
-  recordedBy?: LuppyPerson | null;
+  recordedBy?: DobbyPetPerson | null;
   conditionId?: string | null;
 }
 
-export interface LuppyDocument {
+export interface DobbyPetDocument {
   id: string;
   animalId: string;
   filename: string;
@@ -360,11 +360,11 @@ export interface LuppyDocument {
 export interface ShareLink {
   id: string;
   animalId?: string | null;
-  createdBy: LuppyPerson;
+  createdBy: DobbyPetPerson;
   createdAt: string;
   expiresAt?: string | null;
   status: ShareLinkStatus;
-  openedBy?: LuppyPerson | null;
+  openedBy?: DobbyPetPerson | null;
   openedAt?: string | null;
   scopes: string[];
   excluded: string[];
@@ -442,7 +442,7 @@ export interface LitterCorridor {
 /**
  * Neither `GET /litters` nor `GET /litters/:id` resolves `damId`/`sireId` to a
  * nested Animal, and neither carries a `dayToday` field — confirmed live. The
- * litter list page resolves dam/sire names via `luppy.animals.list()`; the
+ * litter list page resolves dam/sire names via `dobbyPet.animals.list()`; the
  * detail page derives "day today" from the puppies' own weight entries.
  */
 export interface Litter {
@@ -469,7 +469,7 @@ export interface BreedingRecord {
   event: string;
   detail: string;
   provenance: Provenance;
-  recordedBy?: LuppyPerson | null;
+  recordedBy?: DobbyPetPerson | null;
   caesarean: boolean;
   note?: string | null;
 }

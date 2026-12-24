@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { Type } from 'class-transformer';
-import { AccountStatus } from '@luppy/shared-types';
+import { AccountStatus } from '@dobby-pet/shared-types';
 
 export class UserQueryDto {
   @ApiPropertyOptional({ default: 1 })

@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import { Scale } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
-import { luppy } from '@/lib/api';
+import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -40,7 +40,7 @@ function ChartTooltip({
 export default function WeightsPage() {
   const { animal } = useAnimal();
   const { data: weights, isLoading } = useFetch(
-    () => luppy.animals.weights(animal.id),
+    () => dobbyPet.animals.weights(animal.id),
     [animal.id],
   );
 

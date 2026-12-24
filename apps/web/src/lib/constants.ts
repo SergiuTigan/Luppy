@@ -1,8 +1,8 @@
-import { AccountStatus } from '@luppy/shared-types';
+import { AccountStatus } from '@dobby-pet/shared-types';
 
 // Human-facing label + color maps for shared enums. These are the generic
 // equivalent of "enum → UI string" tables. Add new label maps here as you add
-// domain enums to `@luppy/shared-types`.
+// domain enums to `@dobby-pet/shared-types`.
 
 export const accountStatusLabels: Record<AccountStatus, string> = {
   [AccountStatus.ACTIVE]: 'Active',
@@ -22,7 +22,7 @@ export const accountStatusColors: Record<AccountStatus, string> = {
 };
 
 // ============================================================================
-// Luppy domain label / metadata maps.
+// Dobby Pet domain label / metadata maps.
 // ============================================================================
 import type {
   Provenance,
@@ -37,8 +37,8 @@ import type {
 
 /**
  * The provenance stamp system — five states describing how a clinical record
- * entered Luppy. Each carries a hue + a CSS border-style ("stroke") so a stamp
- * is recognizable at a glance without reading the label. Source: Luppy
+ * entered Dobby Pet. Each carries a hue + a CSS border-style ("stroke") so a stamp
+ * is recognizable at a glance without reading the label. Source: Dobby Pet
  * Foundations / fixtures.js `provenanceStates`.
  */
 export const provenanceMeta: Record<

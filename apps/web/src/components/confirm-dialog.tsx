@@ -22,7 +22,7 @@ interface ConfirmDialogProps {
   onConfirm: () => Promise<void> | void;
 }
 
-// Shared confirmation dialog for destructive/consequential actions — Luppy
+// Shared confirmation dialog for destructive/consequential actions — Dobby Pet
 // Final Sweep calls for one on "remove household member" and one before
 // revoking a share link. Documents in this build are read-only seeded rows
 // (no delete endpoint per API_CONTRACT.md), so this component isn't wired to

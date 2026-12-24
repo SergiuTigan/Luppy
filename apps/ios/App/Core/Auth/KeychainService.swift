@@ -5,7 +5,7 @@ import KeychainAccess
 final class KeychainService: Sendable {
     static let shared = KeychainService()
 
-    private let keychain = Keychain(service: "dev.tigan.luppy")
+    private let keychain = Keychain(service: "dev.tigan.dobbypet")
     private let accessTokenKey = "accessToken"
     private let refreshTokenKey = "refreshToken"
 
