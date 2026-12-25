@@ -44,18 +44,29 @@ const ROLE_DEFINITIONS: SeedRole[] = [
     permissions: [
       { action: 'read', subject: 'User' },
       { action: 'read', subject: 'Organization' },
-      // Dobby Pet domain — member role gets read access to all domain subjects;
-      // ShareLink also gets create/update (create a link, revoke a link).
+      // Dobby Pet domain — member role gets read access to all domain subjects,
+      // plus create/update on what owners enter themselves and on ShareLink
+      // (create a link, revoke a link).
       // Row-level scoping (which accounts/animals a member can reach) is
       // enforced in the service layer, not here — see AccountAccessService.
       { action: 'read', subject: 'Account' },
       { action: 'read', subject: 'Animal' },
+      { action: 'create', subject: 'Animal' },
+      { action: 'update', subject: 'Animal' },
       { action: 'read', subject: 'Vaccination' },
+      { action: 'create', subject: 'Vaccination' },
+      { action: 'update', subject: 'Vaccination' },
       { action: 'read', subject: 'LabReport' },
       { action: 'read', subject: 'Weight' },
+      { action: 'create', subject: 'Weight' },
+      { action: 'update', subject: 'Weight' },
       { action: 'read', subject: 'Medication' },
+      { action: 'create', subject: 'Medication' },
+      { action: 'update', subject: 'Medication' },
       { action: 'read', subject: 'Condition' },
       { action: 'read', subject: 'Allergy' },
+      { action: 'create', subject: 'Allergy' },
+      { action: 'update', subject: 'Allergy' },
       { action: 'read', subject: 'Document' },
       { action: 'read', subject: 'ShareLink' },
       { action: 'create', subject: 'ShareLink' },

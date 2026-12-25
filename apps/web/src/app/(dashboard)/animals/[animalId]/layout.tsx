@@ -2,11 +2,13 @@
 
 import { useParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Pencil } from 'lucide-react';
 import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { AnimalProvider } from '@/contexts/animal-context';
 import { AnimalAvatar } from '@/components/animal-avatar';
+import { AnimalFormDialog } from '@/components/forms/animal-form-dialog';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -37,7 +39,8 @@ export default function AnimalLayout({ children }: { children: React.ReactNode }
     refetch,
   } = useFetch(() => dobbyPet.animals.get(animalId), [animalId]);
 
-  if (isLoading) {
+  // Keep the page mounted while the same animal is refetched after an edit.
+  if (isLoading && animal?.id !== animalId) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-16 w-full" />
@@ -90,6 +93,17 @@ export default function AnimalLayout({ children }: { children: React.ReactNode }
               ){animal.currentWeightKg != null ? ` · ${formatKg(animal.currentWeightKg)}` : ''}
             </p>
           </div>
+          {!isDeceased && (
+            <AnimalFormDialog
+              trigger={
+                <Button variant="outline" size="sm">
+                  <Pencil className="size-3.5" /> Editează
+                </Button>
+              }
+              animal={animal}
+              onSaved={refetch}
+            />
+          )}
         </div>
 
         <nav className="-mx-1 flex gap-1 overflow-x-auto border-b pb-px">

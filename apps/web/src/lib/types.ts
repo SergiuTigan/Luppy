@@ -342,6 +342,62 @@ export interface Medication {
   conditionId?: string | null;
 }
 
+// Request bodies for owner-entered data. Updates send any subset; `null` clears
+// an optional field. The API sets provenance (OWNER) and recordedBy itself, and
+// derives date precision from the length of the date string.
+
+export interface CreateAnimalRequest {
+  callName: string;
+  registeredName?: string | null;
+  species: Species;
+  breed: string;
+  sex: Sex;
+  neutered?: boolean;
+  dobValue: string;
+  dobEstimated?: boolean;
+  adopted?: string | null;
+  microchip?: string | null;
+  chipImplanted?: string | null;
+  note?: string | null;
+}
+
+export interface CreateWeightRequest {
+  on: string;
+  kg: number;
+  note?: string | null;
+}
+
+export interface CreateVaccinationRequest {
+  disease: string[];
+  product: string;
+  manufacturer?: string | null;
+  batch?: string | null;
+  expiry?: string | null;
+  givenOn: string;
+  site?: string | null;
+  courseRole?: string | null;
+  validUntil?: string | null;
+  note?: string | null;
+}
+
+export interface CreateMedicationRequest {
+  name: string;
+  activeIngredient?: string | null;
+  dose: string;
+  startedOn: string;
+  reviewOn?: string | null;
+  nextDue?: string | null;
+  status?: MedicationStatus;
+}
+
+export interface CreateAllergyRequest {
+  substance: string;
+  reaction: string;
+  severity: string;
+  recordedOn: string;
+  showOnEmergencyCard?: boolean;
+}
+
 export interface DobbyPetDocument {
   id: string;
   animalId: string;
@@ -508,7 +564,7 @@ export interface Reminder {
 
 /** A merged timeline entry — `GET /animals/:id/timeline`. */
 export type TimelineKind =
-  'vaccination' | 'labReport' | 'weight' | 'medication' | 'condition' | 'document';
+  'vaccination' | 'labReport' | 'weight' | 'medication' | 'condition' | 'allergy' | 'document';
 
 export interface TimelineItem {
   kind: TimelineKind;

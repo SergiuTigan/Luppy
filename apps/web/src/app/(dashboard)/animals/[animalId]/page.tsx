@@ -19,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/empty-state';
 import { ProvenanceStamp } from '@/components/provenance-stamp';
 import { Badge } from '@/components/ui/badge';
+import { diseaseLabel } from '@/lib/constants';
 import { formatDate, formatDob } from '@/lib/format';
 import type { TimelineItem, TimelineKind } from '@/lib/types';
 
@@ -28,13 +29,17 @@ const kindMeta: Record<TimelineKind, { label: string; icon: typeof Syringe }> = 
   weight: { label: 'Cântărire', icon: Scale },
   medication: { label: 'Medicație', icon: Pill },
   condition: { label: 'Afecțiune', icon: Stethoscope },
+  allergy: { label: 'Alergie', icon: AlertTriangle },
   document: { label: 'Document', icon: FileText },
 };
 
 function timelineSummary(item: TimelineItem): string {
   switch (item.kind) {
     case 'vaccination':
-      return [item.product, Array.isArray(item.disease) ? item.disease.join(', ') : null]
+      return [
+        item.product,
+        Array.isArray(item.disease) ? item.disease.map(diseaseLabel).join(', ') : null,
+      ]
         .filter(Boolean)
         .join(' — ');
     case 'labReport':
@@ -45,6 +50,8 @@ function timelineSummary(item: TimelineItem): string {
       return item.name as string;
     case 'condition':
       return item.name as string;
+    case 'allergy':
+      return `${item.substance} — ${item.reaction}`;
     case 'document':
       return item.filename as string;
     default:
@@ -62,6 +69,7 @@ function timelineHref(animalId: string, item: TimelineItem): string {
       return `/animals/${animalId}/weights`;
     case 'medication':
     case 'condition':
+    case 'allergy':
       return `/animals/${animalId}/medications`;
     case 'document':
       return `/animals/${animalId}/documents`;
@@ -124,6 +132,9 @@ export default function AnimalOverviewPage() {
                 </div>
               )}
             </dl>
+            {animal.note && (
+              <p className="border-t pt-2 text-xs text-muted-foreground">{animal.note}</p>
+            )}
             {animal.historyBefore === 'unknown' && (
               <p className="border-t pt-2 text-xs text-muted-foreground">
                 Fără istoric medical înainte de adopție.

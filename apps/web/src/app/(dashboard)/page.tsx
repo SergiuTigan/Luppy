@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { PawPrint, Archive, AlertCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { PawPrint, Archive, AlertCircle, Plus } from 'lucide-react';
 import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { PageHeader } from '@/components/page-header';
 import { AnimalAvatar } from '@/components/animal-avatar';
 import { EmptyState } from '@/components/empty-state';
+import { AnimalFormDialog } from '@/components/forms/animal-form-dialog';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -52,6 +55,18 @@ function AnimalCard({ animal, archived }: { animal: AnimalSummary; archived?: bo
 export default function HouseholdPage() {
   const { data: account, isLoading, error } = useFetch(() => dobbyPet.account.me(), []);
   const { data: reminders } = useFetch(() => dobbyPet.reminders.list(), []);
+  const router = useRouter();
+  const addAnimal = (
+    <AnimalFormDialog
+      trigger={
+        <Button size="sm">
+          <Plus className="size-4" /> Adaugă un animal
+        </Button>
+      }
+      onSaved={(animal) => router.push(`/animals/${animal.id}`)}
+    />
+  );
+  const isEmpty = account?.animals.length === 0 && account.archivedAnimals.length === 0;
   const holderName = account?.members.find((m) => m.personId === account.holderId)?.name;
 
   return (
@@ -59,6 +74,7 @@ export default function HouseholdPage() {
       <PageHeader
         title="Animalele mele"
         description={holderName ? `Contul lui ${holderName}` : 'Se încarcă...'}
+        actions={account && !isEmpty && addAnimal}
       />
 
       {error && (
@@ -113,11 +129,12 @@ export default function HouseholdPage() {
         </Card>
       )}
 
-      {account && account.animals.length === 0 && account.archivedAnimals.length === 0 && (
+      {isEmpty && (
         <EmptyState
           icon={PawPrint}
           title="Niciun animal încă"
-          description="Contul tău nu are niciun animal înregistrat. Adăugarea unui animal nu este încă disponibilă în această versiune."
+          description="Adaugă primul tău animal ca să îi ții evidența vaccinărilor, greutății și medicației."
+          action={addAnimal}
         />
       )}
 

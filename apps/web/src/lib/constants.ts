@@ -136,3 +136,43 @@ export const reminderStateClasses: Record<ReminderState, string> = {
   DUE: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   UPCOMING: 'bg-muted text-muted-foreground',
 };
+
+/** Diseases an owner can tick for a vaccine; values match the keys already in the database. */
+export const vaccineDiseases: Record<Species, string[]> = {
+  DOG: [
+    'rabies',
+    'distemper',
+    'parvovirus',
+    'hepatitis',
+    'leptospirosis',
+    'parainfluenza',
+    'bordetella',
+    'coronavirus',
+    'borreliosis',
+    'leishmaniasis',
+  ],
+  CAT: ['rabies', 'panleukopenia', 'calicivirus', 'rhinotracheitis', 'leukemia', 'chlamydia'],
+};
+
+const diseaseLabels: Record<string, string> = {
+  rabies: 'Rabie',
+  distemper: 'Jigodie',
+  parvovirus: 'Parvoviroză',
+  hepatitis: 'Hepatită',
+  leptospirosis: 'Leptospiroză',
+  parainfluenza: 'Parainfluenza',
+  bordetella: 'Bordetella',
+  coronavirus: 'Coronaviroză',
+  borreliosis: 'Boala Lyme',
+  leishmaniasis: 'Leishmanioză',
+  panleukopenia: 'Panleucopenie',
+  calicivirus: 'Caliciviroză',
+  rhinotracheitis: 'Rinotraheită',
+  leukemia: 'Leucemie felină',
+  chlamydia: 'Chlamydia',
+};
+
+/** Unknown values are shown as stored. */
+export function diseaseLabel(disease: string): string {
+  return diseaseLabels[disease] ?? disease;
+}

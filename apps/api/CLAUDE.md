@@ -61,6 +61,10 @@ src/
   `@dobby-pet/shared-types` (`ErrorCode`). Messages are Romanian-friendly but generic.
 - **Realtime:** inject `WebsocketService` and call `emit(event, payload, room?)` /
   `emitToUser` / `emitToRole` — never touch the gateway from a service.
+- **Owner-entered data** (`modules/dobby-pet`): every write goes through `AccountAccessService`
+  (`assertAnimalWritable`, `assertRecordEditable`) and sets `provenance: OWNER` + `recordedById`
+  server-side. Weight writes also sync `Animal.currentWeightKg/On`. Rules: `docs/API_CONTRACT.md`.
+  Date/null-handling DTO decorators are in `lib/input-validators.ts`.
 - **Multi-table writes** run inside `prisma.$transaction`.
 
 ## How to extend — add a module as a vertical slice

@@ -34,7 +34,12 @@ import type {
   Allergy,
   DobbyPetDocument,
   ShareLink,
+  CreateAllergyRequest,
+  CreateAnimalRequest,
+  CreateMedicationRequest,
   CreateShareLinkRequest,
+  CreateVaccinationRequest,
+  CreateWeightRequest,
   ShareLinkPublicPayload,
   BreedingRecord,
   HealthTest,
@@ -278,6 +283,13 @@ export const dobbyPet = {
     list: (includeArchived = false) =>
       request<Animal[]>(`${DOBBY_PET}/animals${buildQuery({ includeArchived })}`),
     get: (id: string) => request<Animal>(`${DOBBY_PET}/animals/${id}`),
+    create: (data: CreateAnimalRequest) =>
+      request<Animal>(`${DOBBY_PET}/animals`, { method: 'POST', body: JSON.stringify(data) }, 201),
+    update: (id: string, data: Partial<CreateAnimalRequest>) =>
+      request<Animal>(`${DOBBY_PET}/animals/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
     timeline: (id: string) => request<TimelineItem[]>(`${DOBBY_PET}/animals/${id}/timeline`),
     vaccinations: (id: string) => request<Vaccination[]>(`${DOBBY_PET}/animals/${id}/vaccinations`),
     labReports: (id: string) =>
@@ -296,6 +308,50 @@ export const dobbyPet = {
     breedingRecords: (id: string) =>
       request<BreedingRecord[]>(`${DOBBY_PET}/animals/${id}/breeding-records`),
     healthTests: (id: string) => request<HealthTest[]>(`${DOBBY_PET}/animals/${id}/health-tests`),
+    createWeight: (id: string, data: CreateWeightRequest) =>
+      request<Weight>(
+        `${DOBBY_PET}/animals/${id}/weights`,
+        { method: 'POST', body: JSON.stringify(data) },
+        201,
+      ),
+    updateWeight: (id: string, recordId: string, data: Partial<CreateWeightRequest>) =>
+      request<Weight>(`${DOBBY_PET}/animals/${id}/weights/${recordId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
+    createVaccination: (id: string, data: CreateVaccinationRequest) =>
+      request<Vaccination>(
+        `${DOBBY_PET}/animals/${id}/vaccinations`,
+        { method: 'POST', body: JSON.stringify(data) },
+        201,
+      ),
+    updateVaccination: (id: string, recordId: string, data: Partial<CreateVaccinationRequest>) =>
+      request<Vaccination>(`${DOBBY_PET}/animals/${id}/vaccinations/${recordId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
+    createMedication: (id: string, data: CreateMedicationRequest) =>
+      request<Medication>(
+        `${DOBBY_PET}/animals/${id}/medications`,
+        { method: 'POST', body: JSON.stringify(data) },
+        201,
+      ),
+    updateMedication: (id: string, recordId: string, data: Partial<CreateMedicationRequest>) =>
+      request<Medication>(`${DOBBY_PET}/animals/${id}/medications/${recordId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
+    createAllergy: (id: string, data: CreateAllergyRequest) =>
+      request<Allergy>(
+        `${DOBBY_PET}/animals/${id}/allergies`,
+        { method: 'POST', body: JSON.stringify(data) },
+        201,
+      ),
+    updateAllergy: (id: string, recordId: string, data: Partial<CreateAllergyRequest>) =>
+      request<Allergy>(`${DOBBY_PET}/animals/${id}/allergies/${recordId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
     shareLinks: {
       list: (id: string) => request<ShareLink[]>(`${DOBBY_PET}/animals/${id}/share-links`),
       create: (id: string, data: CreateShareLinkRequest) =>

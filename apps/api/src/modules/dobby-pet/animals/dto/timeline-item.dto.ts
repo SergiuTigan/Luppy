@@ -1,12 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export type TimelineKind =
-  'vaccination' | 'labReport' | 'weight' | 'medication' | 'condition' | 'document';
+  'vaccination' | 'labReport' | 'weight' | 'medication' | 'condition' | 'allergy' | 'document';
 
 /** One merged, `on`-sorted timeline entry. `...ref` carries the full record. */
 export class TimelineItemDto {
   @ApiProperty({
-    enum: ['vaccination', 'labReport', 'weight', 'medication', 'condition', 'document'],
+    enum: ['vaccination', 'labReport', 'weight', 'medication', 'condition', 'allergy', 'document'],
   })
   kind: TimelineKind;
 

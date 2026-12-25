@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Syringe, AlertTriangle } from 'lucide-react';
+import { Syringe, AlertTriangle, Pencil, Plus } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
 import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
+import { VaccinationFormDialog } from '@/components/forms/vaccination-form-dialog';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/empty-state';
@@ -17,20 +19,38 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
+import { diseaseLabel } from '@/lib/constants';
 import { formatDate } from '@/lib/format';
 import type { Vaccination } from '@/lib/types';
 
 export default function VaccinationsPage() {
   const { animal } = useAnimal();
-  const { data: vaccinations, isLoading } = useFetch(
-    () => dobbyPet.animals.vaccinations(animal.id),
-    [animal.id],
-  );
+  const {
+    data: vaccinations,
+    isLoading,
+    refetch,
+  } = useFetch(() => dobbyPet.animals.vaccinations(animal.id), [animal.id]);
   const [selected, setSelected] = useState<Vaccination | null>(null);
+
+  const canEdit = animal.status === 'ACTIVE';
 
   return (
     <div className="space-y-3">
-      {isLoading && (
+      {canEdit && (
+        <div className="flex justify-end">
+          <VaccinationFormDialog
+            trigger={
+              <Button size="sm">
+                <Plus className="size-4" /> Adaugă
+              </Button>
+            }
+            animal={animal}
+            onSaved={refetch}
+          />
+        </div>
+      )}
+
+      {isLoading && !vaccinations && (
         <div className="space-y-2">
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
@@ -53,7 +73,7 @@ export default function VaccinationsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{v.product}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {v.disease.join(', ')} · {formatDate(v.givenOn)}
+                    {v.disease.map(diseaseLabel).join(', ')} · {formatDate(v.givenOn)}
                     {v.courseRole ? ` · ${v.courseRole}` : ''}
                   </p>
                 </div>
@@ -75,7 +95,7 @@ export default function VaccinationsPage() {
             <>
               <SheetHeader>
                 <SheetTitle>{selected.product}</SheetTitle>
-                <SheetDescription>{selected.disease.join(', ')}</SheetDescription>
+                <SheetDescription>{selected.disease.map(diseaseLabel).join(', ')}</SheetDescription>
               </SheetHeader>
               <div className="space-y-3 px-4 pb-4 text-sm">
                 {selected.flag && (
@@ -84,9 +104,11 @@ export default function VaccinationsPage() {
                   </Badge>
                 )}
                 <dl className="space-y-1.5">
-                  <Row label="Producător" value={selected.manufacturer} />
-                  <Row label="Lot" value={selected.batch} mono />
-                  <Row label="Expiră" value={selected.expiry} />
+                  {selected.manufacturer && (
+                    <Row label="Producător" value={selected.manufacturer} />
+                  )}
+                  {selected.batch && <Row label="Lot" value={selected.batch} mono />}
+                  {selected.expiry && <Row label="Expiră" value={selected.expiry} />}
                   <Row label="Administrat" value={formatDate(selected.givenOn)} />
                   {selected.site && <Row label="Loc administrare" value={selected.site} />}
                   {selected.courseRole && <Row label="Rol în schemă" value={selected.courseRole} />}
@@ -103,6 +125,21 @@ export default function VaccinationsPage() {
                 </div>
                 {selected.note && (
                   <p className="border-t pt-3 text-xs text-muted-foreground">{selected.note}</p>
+                )}
+                {canEdit && selected.provenance === 'OWNER' && (
+                  <VaccinationFormDialog
+                    trigger={
+                      <Button variant="outline" size="sm">
+                        <Pencil className="size-3.5" /> Editează
+                      </Button>
+                    }
+                    animal={animal}
+                    vaccination={selected}
+                    onSaved={(saved) => {
+                      setSelected(saved);
+                      refetch();
+                    }}
+                  />
                 )}
               </div>
             </>

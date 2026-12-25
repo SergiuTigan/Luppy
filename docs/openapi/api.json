@@ -452,6 +452,39 @@
             "bearer": []
           }
         ]
+      },
+      "post": {
+        "operationId": "AnimalsController_create",
+        "summary": "Add an animal to the caller's account",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnimalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimalResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-animals"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/v1/dobby-pet/animals/{id}": {
@@ -486,13 +519,55 @@
             "bearer": []
           }
         ]
+      },
+      "patch": {
+        "operationId": "AnimalsController_update",
+        "summary": "Update an animal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAnimalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimalResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-animals"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/v1/dobby-pet/animals/{id}/timeline": {
       "get": {
         "operationId": "AnimalsController_timeline",
         "summary": "Merged clinical timeline",
-        "description": "vaccinations + labReports + weights + medications + conditions + documents, sorted `on` desc.",
+        "description": "vaccinations + labReports + weights + medications + conditions + allergies + documents, sorted `on` desc.",
         "parameters": [
           {
             "name": "id",
@@ -550,6 +625,100 @@
                   "items": {
                     "$ref": "#/components/schemas/VaccinationResponseDto"
                   }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-vaccinations"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "VaccinationsController_create",
+        "summary": "Add a vaccination as owner-entered",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVaccinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaccinationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-vaccinations"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dobby-pet/animals/{id}/vaccinations/{recordId}": {
+      "patch": {
+        "operationId": "VaccinationsController_update",
+        "summary": "Update an owner-entered vaccination",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVaccinationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaccinationResponseDto"
                 }
               }
             }
@@ -722,6 +891,100 @@
             "bearer": []
           }
         ]
+      },
+      "post": {
+        "operationId": "WeightsController_create",
+        "summary": "Add a weight as owner-entered",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWeightDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-weights"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dobby-pet/animals/{id}/weights/{recordId}": {
+      "patch": {
+        "operationId": "WeightsController_update",
+        "summary": "Update an owner-entered weight",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWeightDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-weights"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/api/v1/dobby-pet/animals/{id}/medications": {
@@ -748,6 +1011,100 @@
                   "items": {
                     "$ref": "#/components/schemas/MedicationResponseDto"
                   }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-medications"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "MedicationsController_create",
+        "summary": "Add a medication as owner-entered",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMedicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-medications"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dobby-pet/animals/{id}/medications/{recordId}": {
+      "patch": {
+        "operationId": "MedicationsController_update",
+        "summary": "Update an owner-entered medication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMedicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationResponseDto"
                 }
               }
             }
@@ -822,6 +1179,100 @@
                   "items": {
                     "$ref": "#/components/schemas/AllergyResponseDto"
                   }
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-allergies"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "AllergiesController_create",
+        "summary": "Add an allergy as owner-entered",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAllergyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["dobby-pet-allergies"],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dobby-pet/animals/{id}/allergies/{recordId}": {
+      "patch": {
+        "operationId": "AllergiesController_update",
+        "summary": "Update an owner-entered allergy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAllergyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyResponseDto"
                 }
               }
             }
@@ -1603,7 +2054,15 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["vaccination", "labReport", "weight", "medication", "condition", "document"]
+            "enum": [
+              "vaccination",
+              "labReport",
+              "weight",
+              "medication",
+              "condition",
+              "allergy",
+              "document"
+            ]
           },
           "on": {
             "type": "string",
@@ -1611,6 +2070,113 @@
           }
         },
         "required": ["kind", "on"]
+      },
+      "CreateAnimalDto": {
+        "type": "object",
+        "properties": {
+          "callName": {
+            "type": "string"
+          },
+          "registeredName": {
+            "type": "object",
+            "nullable": true
+          },
+          "species": {
+            "type": "string",
+            "enum": ["DOG", "CAT"]
+          },
+          "breed": {
+            "type": "string"
+          },
+          "sex": {
+            "type": "string",
+            "enum": ["MALE", "FEMALE"]
+          },
+          "neutered": {
+            "type": "boolean",
+            "default": false
+          },
+          "dobValue": {
+            "type": "string",
+            "description": "\"YYYY\", \"YYYY-MM\" or \"YYYY-MM-DD\"; dobPrecision is derived from the length"
+          },
+          "dobEstimated": {
+            "type": "boolean",
+            "default": false
+          },
+          "adopted": {
+            "type": "object",
+            "nullable": true,
+            "description": "Adoption date"
+          },
+          "microchip": {
+            "type": "object",
+            "nullable": true,
+            "description": "9 to 15 letters or digits"
+          },
+          "chipImplanted": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["callName", "species", "breed", "sex", "dobValue"]
+      },
+      "UpdateAnimalDto": {
+        "type": "object",
+        "properties": {
+          "callName": {
+            "type": "string"
+          },
+          "registeredName": {
+            "type": "object",
+            "nullable": true
+          },
+          "species": {
+            "type": "string",
+            "enum": ["DOG", "CAT"]
+          },
+          "breed": {
+            "type": "string"
+          },
+          "sex": {
+            "type": "string",
+            "enum": ["MALE", "FEMALE"]
+          },
+          "neutered": {
+            "type": "boolean",
+            "default": false
+          },
+          "dobValue": {
+            "type": "string",
+            "description": "\"YYYY\", \"YYYY-MM\" or \"YYYY-MM-DD\"; dobPrecision is derived from the length"
+          },
+          "dobEstimated": {
+            "type": "boolean",
+            "default": false
+          },
+          "adopted": {
+            "type": "object",
+            "nullable": true,
+            "description": "Adoption date"
+          },
+          "microchip": {
+            "type": "object",
+            "nullable": true,
+            "description": "9 to 15 letters or digits"
+          },
+          "chipImplanted": {
+            "type": "object",
+            "nullable": true
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
       },
       "PersonSummaryDto": {
         "type": "object",
@@ -1708,6 +2274,105 @@
           "datePrecision",
           "provenance"
         ]
+      },
+      "CreateVaccinationDto": {
+        "type": "object",
+        "properties": {
+          "disease": {
+            "description": "e.g. [\"rabies\"]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "object",
+            "nullable": true
+          },
+          "batch": {
+            "type": "object",
+            "nullable": true
+          },
+          "expiry": {
+            "type": "object",
+            "nullable": true,
+            "description": "Vial expiry, \"YYYY-MM\" or \"YYYY-MM-DD\""
+          },
+          "givenOn": {
+            "type": "string",
+            "description": "\"YYYY\", \"YYYY-MM\" or \"YYYY-MM-DD\"; datePrecision is derived from the length"
+          },
+          "site": {
+            "type": "object",
+            "nullable": true
+          },
+          "courseRole": {
+            "type": "object",
+            "nullable": true
+          },
+          "validUntil": {
+            "type": "object",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["disease", "product", "givenOn"]
+      },
+      "UpdateVaccinationDto": {
+        "type": "object",
+        "properties": {
+          "disease": {
+            "description": "e.g. [\"rabies\"]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "product": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "object",
+            "nullable": true
+          },
+          "batch": {
+            "type": "object",
+            "nullable": true
+          },
+          "expiry": {
+            "type": "object",
+            "nullable": true,
+            "description": "Vial expiry, \"YYYY-MM\" or \"YYYY-MM-DD\""
+          },
+          "givenOn": {
+            "type": "string",
+            "description": "\"YYYY\", \"YYYY-MM\" or \"YYYY-MM-DD\"; datePrecision is derived from the length"
+          },
+          "site": {
+            "type": "object",
+            "nullable": true
+          },
+          "courseRole": {
+            "type": "object",
+            "nullable": true
+          },
+          "validUntil": {
+            "type": "object",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
       },
       "LabReportResponseDto": {
         "type": "object",
@@ -1924,6 +2589,43 @@
         },
         "required": ["id", "animalId", "on", "kg", "provenance"]
       },
+      "CreateWeightDto": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "kg": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 200
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": ["on", "kg"]
+      },
+      "UpdateWeightDto": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "kg": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 200
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
       "MedicationResponseDto": {
         "type": "object",
         "properties": {
@@ -1974,6 +2676,75 @@
           }
         },
         "required": ["id", "animalId", "name", "dose", "startedOn", "status", "provenance"]
+      },
+      "CreateMedicationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "activeIngredient": {
+            "type": "object",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string"
+          },
+          "startedOn": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "reviewOn": {
+            "type": "object",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "nextDue": {
+            "type": "object",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "STOPPED"],
+            "default": "ACTIVE"
+          }
+        },
+        "required": ["name", "dose", "startedOn"]
+      },
+      "UpdateMedicationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "activeIngredient": {
+            "type": "object",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string"
+          },
+          "startedOn": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "reviewOn": {
+            "type": "object",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "nextDue": {
+            "type": "object",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "STOPPED"],
+            "default": "ACTIVE"
+          }
+        }
       },
       "ConditionResponseDto": {
         "type": "object",
@@ -2057,6 +2828,51 @@
           "provenance",
           "showOnEmergencyCard"
         ]
+      },
+      "CreateAllergyDto": {
+        "type": "object",
+        "properties": {
+          "substance": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "recordedOn": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "showOnEmergencyCard": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": ["substance", "reaction", "severity", "recordedOn"]
+      },
+      "UpdateAllergyDto": {
+        "type": "object",
+        "properties": {
+          "substance": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "recordedOn": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "showOnEmergencyCard": {
+            "type": "boolean",
+            "default": false
+          }
+        }
       },
       "DocumentResponseDto": {
         "type": "object",

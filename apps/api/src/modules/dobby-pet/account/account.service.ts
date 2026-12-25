@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '@/prisma/prisma.service';
 import { AccountAccessService } from '../lib/account-access.service';
@@ -37,18 +37,11 @@ export class AccountService {
       },
     } as const;
 
-    // Prefer the account this person holds (their "own" account); fall back
-    // to the first account they're merely a member of (e.g. household member).
-    const account =
-      (await this.prisma.account.findFirst({ where: { holderId: person.id }, include })) ??
-      (await this.prisma.account.findFirst({
-        where: { members: { some: { personId: person.id } } },
-        include,
-      }));
-
-    if (!account) {
-      throw new NotFoundException('No Dobby Pet account found for this user');
-    }
+    const accountId = await this.access.getOwnAccountId(person.id);
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { id: accountId },
+      include,
+    });
 
     const members = account.members.map(
       (m) =>

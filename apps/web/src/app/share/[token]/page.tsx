@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { APP_NAME, APP_LOGO_LETTER } from '@/lib/config';
-import { speciesLabels, sexLabels, shareScopeLabels } from '@/lib/constants';
+import { diseaseLabel, speciesLabels, sexLabels, shareScopeLabels } from '@/lib/constants';
 import { formatAge, formatDate, formatDateTime, formatDob, formatKg } from '@/lib/format';
 import type { SharedLabReport } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -149,7 +149,7 @@ export default function SharedAnimalPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{v.product}</p>
                       <p className="text-xs text-muted-foreground">
-                        {v.disease.join(', ')} · {formatDate(v.givenOn)}
+                        {v.disease.map(diseaseLabel).join(', ')} · {formatDate(v.givenOn)}
                       </p>
                     </div>
                     <ProvenanceStamp provenance={v.provenance} size="sm" />

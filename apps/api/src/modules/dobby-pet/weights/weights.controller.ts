@@ -1,12 +1,18 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PoliciesGuard, CheckPolicies } from '@/modules/auth/casl';
 import { CurrentUser, JwtPayload } from '@/modules/auth/decorators/current-user.decorator';
 import { ParseUUIDPipe } from '@/common/pipes';
 import { WeightsService } from './weights.service';
-import { WeightResponseDto } from './dto';
+import { CreateWeightDto, UpdateWeightDto, WeightResponseDto } from './dto';
 
 @ApiTags('dobby-pet-weights')
 @ApiBearerAuth()
@@ -24,5 +30,30 @@ export class WeightsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<WeightResponseDto[]> {
     return this.weightsService.findAllForAnimal(user.userId, id);
+  }
+
+  @Post(':id/weights')
+  @CheckPolicies((ability) => ability.can('create', 'Weight'))
+  @ApiOperation({ summary: 'Add a weight as owner-entered' })
+  @ApiCreatedResponse({ type: WeightResponseDto })
+  async create(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateWeightDto,
+  ): Promise<WeightResponseDto> {
+    return this.weightsService.create(user.userId, id, dto);
+  }
+
+  @Patch(':id/weights/:recordId')
+  @CheckPolicies((ability) => ability.can('update', 'Weight'))
+  @ApiOperation({ summary: 'Update an owner-entered weight' })
+  @ApiOkResponse({ type: WeightResponseDto })
+  async update(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('recordId', ParseUUIDPipe) recordId: string,
+    @Body() dto: UpdateWeightDto,
+  ): Promise<WeightResponseDto> {
+    return this.weightsService.update(user.userId, id, recordId, dto);
   }
 }

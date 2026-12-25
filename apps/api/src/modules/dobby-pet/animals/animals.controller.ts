@@ -1,12 +1,24 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PoliciesGuard, CheckPolicies } from '@/modules/auth/casl';
 import { CurrentUser, JwtPayload } from '@/modules/auth/decorators/current-user.decorator';
 import { ParseUUIDPipe } from '@/common/pipes';
 import { AnimalsService } from './animals.service';
-import { AnimalQueryDto, AnimalResponseDto, TimelineItemDto } from './dto';
+import {
+  AnimalQueryDto,
+  AnimalResponseDto,
+  CreateAnimalDto,
+  TimelineItemDto,
+  UpdateAnimalDto,
+} from './dto';
 
 @ApiTags('dobby-pet-animals')
 @ApiBearerAuth()
@@ -42,7 +54,7 @@ export class AnimalsController {
   @ApiOperation({
     summary: 'Merged clinical timeline',
     description:
-      'vaccinations + labReports + weights + medications + conditions + documents, sorted `on` desc.',
+      'vaccinations + labReports + weights + medications + conditions + allergies + documents, sorted `on` desc.',
   })
   @ApiOkResponse({ type: [TimelineItemDto] })
   async timeline(
@@ -50,5 +62,28 @@ export class AnimalsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TimelineItemDto[]> {
     return this.animalsService.timeline(user.userId, id);
+  }
+
+  @Post()
+  @CheckPolicies((ability) => ability.can('create', 'Animal'))
+  @ApiOperation({ summary: "Add an animal to the caller's account" })
+  @ApiCreatedResponse({ type: AnimalResponseDto })
+  async create(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreateAnimalDto,
+  ): Promise<AnimalResponseDto> {
+    return this.animalsService.create(user.userId, dto);
+  }
+
+  @Patch(':id')
+  @CheckPolicies((ability) => ability.can('update', 'Animal'))
+  @ApiOperation({ summary: 'Update an animal' })
+  @ApiOkResponse({ type: AnimalResponseDto })
+  async update(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateAnimalDto,
+  ): Promise<AnimalResponseDto> {
+    return this.animalsService.update(user.userId, id, dto);
   }
 }

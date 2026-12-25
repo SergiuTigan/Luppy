@@ -1,5 +1,10 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Person } from '@prisma/client';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Person, Provenance } from '@prisma/client';
 
 import { PrismaService } from '@/prisma/prisma.service';
 
@@ -56,6 +61,52 @@ export class AccountAccessService {
       throw new NotFoundException('Animal not found');
     }
     return animal;
+  }
+
+  /**
+   * The account new animals are added to: the one the person holds, or the
+   * first one they're a member of. Must match what `GET /account/me` shows.
+   */
+  async getOwnAccountId(personId: string): Promise<string> {
+    const account =
+      (await this.prisma.account.findFirst({
+        where: { holderId: personId },
+        select: { id: true },
+      })) ??
+      (await this.prisma.account.findFirst({
+        where: { members: { some: { personId } } },
+        select: { id: true },
+      }));
+    if (!account) {
+      throw new NotFoundException('No Dobby Pet account found for this user');
+    }
+    return account.id;
+  }
+
+  /** Like `assertAnimalAccess`, but also rejects archived animals, which are read-only. */
+  async assertAnimalWritable(animalId: string, accountIds: string[]) {
+    const animal = await this.assertAnimalAccess(animalId, accountIds);
+    if (animal.status !== 'ACTIVE') {
+      throw new ConflictException('Fișa unui animal arhivat este doar pentru citire.');
+    }
+    return animal;
+  }
+
+  /**
+   * Guards a record update: 404 unless the record belongs to `animalId`, 403
+   * unless an owner entered it. Editing a vet/imported/OCR/device record would
+   * either forge its stamp or erase it.
+   */
+  assertRecordEditable<T extends { animalId: string; provenance: Provenance }>(
+    record: T | null,
+    animalId: string,
+  ): asserts record is T {
+    if (!record || record.animalId !== animalId) {
+      throw new NotFoundException('Record not found');
+    }
+    if (record.provenance !== Provenance.OWNER) {
+      throw new ForbiddenException('Poți modifica doar înregistrările introduse de proprietar.');
+    }
   }
 
   /** Loads a `Litter`; 404s if it doesn't exist or isn't in an accessible account. */

@@ -1,9 +1,12 @@
 'use client';
 
-import { Pill, Stethoscope, AlertCircle } from 'lucide-react';
+import { Pill, Stethoscope, AlertCircle, Pencil, Plus } from 'lucide-react';
 import { useAnimal } from '@/contexts/animal-context';
 import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
+import { AllergyFormDialog } from '@/components/forms/allergy-form-dialog';
+import { MedicationFormDialog } from '@/components/forms/medication-form-dialog';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/empty-state';
@@ -14,24 +17,41 @@ import { formatDate } from '@/lib/format';
 
 export default function MedicationsPage() {
   const { animal } = useAnimal();
-  const { data: medications, isLoading: loadingMeds } = useFetch(
-    () => dobbyPet.animals.medications(animal.id),
-    [animal.id],
-  );
+  const {
+    data: medications,
+    isLoading: loadingMeds,
+    refetch: refetchMeds,
+  } = useFetch(() => dobbyPet.animals.medications(animal.id), [animal.id]);
   const { data: conditions, isLoading: loadingConditions } = useFetch(
     () => dobbyPet.animals.conditions(animal.id),
     [animal.id],
   );
-  const { data: allergies, isLoading: loadingAllergies } = useFetch(
-    () => dobbyPet.animals.allergies(animal.id),
-    [animal.id],
-  );
+  const {
+    data: allergies,
+    isLoading: loadingAllergies,
+    refetch: refetchAllergies,
+  } = useFetch(() => dobbyPet.animals.allergies(animal.id), [animal.id]);
+
+  const canEdit = animal.status === 'ACTIVE';
 
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <p className="font-heading text-sm font-medium">Medicație</p>
-        {loadingMeds && <Skeleton className="h-16 w-full" />}
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-heading text-sm font-medium">Medicație</p>
+          {canEdit && (
+            <MedicationFormDialog
+              trigger={
+                <Button size="sm">
+                  <Plus className="size-4" /> Adaugă
+                </Button>
+              }
+              animalId={animal.id}
+              onSaved={refetchMeds}
+            />
+          )}
+        </div>
+        {loadingMeds && !medications && <Skeleton className="h-16 w-full" />}
         {medications && medications.length === 0 && (
           <EmptyState icon={Pill} title="Nicio medicație înregistrată" />
         )}
@@ -39,29 +59,40 @@ export default function MedicationsPage() {
           <Card>
             <CardContent className="divide-y p-0">
               {medications.map((m) => (
-                <div
-                  key={m.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 first:pt-4 last:pb-4"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium">{m.name}</p>
-                      <Badge variant={m.status === 'ACTIVE' ? 'success' : 'muted'}>
-                        {medicationStatusLabels[m.status]}
-                      </Badge>
+                <div key={m.id} className="flex items-center gap-3 px-4 py-3 first:pt-4 last:pb-4">
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium">{m.name}</p>
+                        <Badge variant={m.status === 'ACTIVE' ? 'success' : 'muted'}>
+                          {medicationStatusLabels[m.status]}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{m.dose}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Început {formatDate(m.startedOn)}
+                        {m.reviewOn ? ` · Revizuire ${formatDate(m.reviewOn)}` : ''}
+                        {m.nextDue ? ` · Următoarea doză ${formatDate(m.nextDue)}` : ''}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{m.dose}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Început {formatDate(m.startedOn)}
-                      {m.reviewOn ? ` · Revizuire ${formatDate(m.reviewOn)}` : ''}
-                      {m.nextDue ? ` · Următoarea doză ${formatDate(m.nextDue)}` : ''}
-                    </p>
+                    <ProvenanceStamp
+                      provenance={m.provenance}
+                      detail={m.recordedBy?.name}
+                      size="sm"
+                    />
                   </div>
-                  <ProvenanceStamp
-                    provenance={m.provenance}
-                    detail={m.recordedBy?.name}
-                    size="sm"
-                  />
+                  {canEdit && m.provenance === 'OWNER' && (
+                    <MedicationFormDialog
+                      trigger={
+                        <Button variant="ghost" size="icon-sm" aria-label="Editează medicația">
+                          <Pencil />
+                        </Button>
+                      }
+                      animalId={animal.id}
+                      medication={m}
+                      onSaved={refetchMeds}
+                    />
+                  )}
                 </div>
               ))}
             </CardContent>
@@ -106,8 +137,21 @@ export default function MedicationsPage() {
       </section>
 
       <section className="space-y-3">
-        <p className="font-heading text-sm font-medium">Alergii</p>
-        {loadingAllergies && <Skeleton className="h-16 w-full" />}
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-heading text-sm font-medium">Alergii</p>
+          {canEdit && (
+            <AllergyFormDialog
+              trigger={
+                <Button size="sm">
+                  <Plus className="size-4" /> Adaugă
+                </Button>
+              }
+              animalId={animal.id}
+              onSaved={refetchAllergies}
+            />
+          )}
+        </div>
+        {loadingAllergies && !allergies && <Skeleton className="h-16 w-full" />}
         {allergies && allergies.length === 0 && (
           <EmptyState icon={AlertCircle} title="Nicio alergie înregistrată" />
         )}
@@ -115,27 +159,38 @@ export default function MedicationsPage() {
           <Card>
             <CardContent className="divide-y p-0">
               {allergies.map((a) => (
-                <div
-                  key={a.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 first:pt-4 last:pb-4"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium">{a.substance}</p>
-                      {a.showOnEmergencyCard && (
-                        <Badge variant="destructive">card de urgență</Badge>
-                      )}
+                <div key={a.id} className="flex items-center gap-3 px-4 py-3 first:pt-4 last:pb-4">
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium">{a.substance}</p>
+                        {a.showOnEmergencyCard && (
+                          <Badge variant="destructive">card de urgență</Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{a.reaction}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {a.severity} · {formatDate(a.recordedOn)}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{a.reaction}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {a.severity} · {formatDate(a.recordedOn)}
-                    </p>
+                    <ProvenanceStamp
+                      provenance={a.provenance}
+                      detail={a.recordedBy?.name}
+                      size="sm"
+                    />
                   </div>
-                  <ProvenanceStamp
-                    provenance={a.provenance}
-                    detail={a.recordedBy?.name}
-                    size="sm"
-                  />
+                  {canEdit && a.provenance === 'OWNER' && (
+                    <AllergyFormDialog
+                      trigger={
+                        <Button variant="ghost" size="icon-sm" aria-label="Editează alergia">
+                          <Pencil />
+                        </Button>
+                      }
+                      animalId={animal.id}
+                      allergy={a}
+                      onSaved={refetchAllergies}
+                    />
+                  )}
                 </div>
               ))}
             </CardContent>

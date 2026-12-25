@@ -37,6 +37,7 @@ apps/web/
 │   │       └── settings/page.tsx # placeholder settings (theme toggle)
 │   ├── components/
 │   │   ├── ui/                   # base-ui/shadcn primitives (button, card, input…)
+│   │   ├── forms/                # owner add/edit dialogs (RecordFormDialog + form-fields)
 │   │   ├── app-sidebar.tsx       # generic nav: Dashboard / Users / Settings
 │   │   ├── page-header.tsx       # title + description + actions (Server Component)
 │   │   ├── theme-provider.tsx    # wraps next-themes
@@ -131,6 +132,9 @@ and you can then fetch protected data in Server Components.
   (keep the names) — do not edit the `@theme inline` mapping block.
 - **UI primitives** live in `components/ui` (base-ui + shadcn style). Add more
   with the shadcn CLI (`components.json` is configured) or by hand.
+- **Data-entry dialogs** live in `components/forms`: wrap `RecordFormDialog`, use the
+  fields from `form-fields.tsx`, and validate with `lib/form-values.ts` (mirrors the
+  API DTOs). Offer editing only for `provenance === 'OWNER'` on ACTIVE animals.
 - **Observability is opt-in.** Sentry and PostHog are complete no-ops when their
   env vars are empty, so the app builds/runs identically offline.
 
