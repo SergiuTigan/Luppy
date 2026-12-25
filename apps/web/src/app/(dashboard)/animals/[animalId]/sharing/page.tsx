@@ -22,16 +22,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { shareLinkStatusLabels } from '@/lib/constants';
+import { shareLinkStatusLabels, shareScopeLabels } from '@/lib/constants';
 import { formatDateTime } from '@/lib/format';
 
 const ALL_SCOPES = [
-  { value: 'vaccinations', label: 'Vaccinări' },
-  { value: 'labs', label: 'Analize de laborator' },
-  { value: 'medications', label: 'Medicație' },
-  { value: 'conditions', label: 'Afecțiuni' },
-  { value: 'weights', label: 'Greutate' },
-];
+  'allergies',
+  'vaccinations',
+  'labs',
+  'medications',
+  'conditions',
+  'weights',
+].map((value) => ({ value, label: shareScopeLabels[value] }));
 
 const EXPIRY_OPTIONS = [
   { value: 24, label: '24 de ore' },
@@ -70,6 +71,7 @@ export default function SharingPage() {
       await dobbyPet.animals.shareLinks.create(animal.id, { expiresInHours, scopes });
       toast.success('Linkul de partajare a fost creat.');
       setCreateOpen(false);
+      setScopes(ALL_SCOPES.map((s) => s.value));
       refetch();
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Nu am putut crea linkul.');
@@ -185,7 +187,7 @@ export default function SharingPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {link.scopes.join(', ')}
+                    {link.scopes.map((s) => shareScopeLabels[s] ?? s).join(', ')}
                     {link.expiresAt ? ` · expiră ${formatDateTime(link.expiresAt)}` : ''}
                   </p>
                   {link.openedAt && (

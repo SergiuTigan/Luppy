@@ -382,6 +382,17 @@ export interface CreateShareLinkRequest {
 /** State discriminator for `GET /share/:token` — see API_CONTRACT.md. */
 export type ShareLinkPublicState = 'valid' | 'expired' | 'revoked' | 'not_found';
 
+/** Lab report as sent on a share link: analytes inline, without row ids. */
+export interface SharedLabReport {
+  id: string;
+  labId: string;
+  labName: string;
+  sampledOn: string;
+  title: string;
+  provenance: Provenance;
+  analytes: Omit<LabAnalyte, 'id'>[];
+}
+
 /**
  * The `valid` payload nests every scoped clinical list UNDER `animal` (e.g.
  * `animal.vaccinations`), not at the top level — confirmed against a live
@@ -389,8 +400,9 @@ export type ShareLinkPublicState = 'valid' | 'expired' | 'revoked' | 'not_found'
  * sit at the top alongside `state`/`id`/`animal`.
  */
 export interface SharedAnimal extends Animal {
+  allergies?: Allergy[];
   vaccinations?: Vaccination[];
-  labReports?: LabReportSummary[];
+  labReports?: SharedLabReport[];
   medications?: Medication[];
   conditions?: Condition[];
   weights?: Weight[];

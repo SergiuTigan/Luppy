@@ -14,7 +14,7 @@ export class CreateShareLinkDto {
 
   @ApiPropertyOptional({
     description:
-      'Categories granted, e.g. ["vaccinations","labs","medications","conditions","weights"]',
+      'Categories granted, e.g. ["allergies","vaccinations","labs","medications","conditions","weights"]',
     type: [String],
   })
   @IsOptional()

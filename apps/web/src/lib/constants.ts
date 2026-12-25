@@ -107,6 +107,18 @@ export const documentExtractionLabels: Record<DocumentExtraction, string> = {
   FAILED: 'Extragere eșuată',
 };
 
+export const shareScopeLabels: Record<string, string> = {
+  allergies: 'Alergii',
+  vaccinations: 'Vaccinări',
+  labs: 'Analize de laborator',
+  medications: 'Medicație',
+  conditions: 'Afecțiuni',
+  weights: 'Greutate',
+  documents: 'Documente',
+  'owner notes': 'notele proprietarului',
+  'contact details': 'datele de contact',
+};
+
 export const shareLinkStatusLabels: Record<ShareLinkStatus, string> = {
   ACTIVE: 'Activ',
   EXPIRED: 'Expirat',

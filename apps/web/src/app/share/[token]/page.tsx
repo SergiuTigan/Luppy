@@ -10,30 +10,23 @@ import {
   Pill,
   Stethoscope,
   Scale,
+  AlertTriangle,
 } from 'lucide-react';
 import { dobbyPet } from '@/lib/api';
 import { useFetch } from '@/hooks/use-fetch';
 import { AnimalAvatar } from '@/components/animal-avatar';
 import { ProvenanceStamp } from '@/components/provenance-stamp';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { APP_NAME, APP_LOGO_LETTER } from '@/lib/config';
-import { speciesLabels, sexLabels } from '@/lib/constants';
+import { speciesLabels, sexLabels, shareScopeLabels } from '@/lib/constants';
 import { formatAge, formatDate, formatDateTime, formatDob, formatKg } from '@/lib/format';
-
-const scopeLabels: Record<string, string> = {
-  vaccinations: 'Vaccinări',
-  labs: 'Analize de laborator',
-  medications: 'Medicație',
-  conditions: 'Afecțiuni',
-  weights: 'Greutate',
-  documents: 'Documente',
-  'owner notes': 'notele proprietarului',
-  'contact details': 'datele de contact',
-};
+import type { SharedLabReport } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 function scopeLabel(scope: string) {
-  return scopeLabels[scope] ?? scope;
+  return shareScopeLabels[scope] ?? scope;
 }
 
 export default function SharedAnimalPage() {
@@ -112,6 +105,33 @@ export default function SharedAnimalPage() {
               </CardContent>
             </Card>
 
+            {data.animal.allergies && (
+              <Section icon={AlertTriangle} title="Alergii">
+                {data.animal.allergies.length === 0 && (
+                  <EmptyRow text="Nicio alergie înregistrată." />
+                )}
+                {data.animal.allergies.map((a) => (
+                  <Row key={a.id} highlight={a.showOnEmergencyCard}>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-medium">{a.substance}</p>
+                        {a.showOnEmergencyCard && (
+                          <Badge variant="destructive">
+                            <AlertTriangle /> urgență
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-sm">{a.reaction}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {a.severity} · {formatDate(a.recordedOn)}
+                      </p>
+                    </div>
+                    <ProvenanceStamp provenance={a.provenance} size="sm" />
+                  </Row>
+                ))}
+              </Section>
+            )}
+
             {data.excluded && data.excluded.length > 0 && (
               <p className="text-xs text-muted-foreground">
                 Acest link nu include: {data.excluded.map(scopeLabel).join(', ')}.
@@ -142,15 +162,22 @@ export default function SharedAnimalPage() {
               <Section icon={FlaskConical} title="Analize de laborator">
                 {data.animal.labReports.length === 0 && <EmptyRow />}
                 {data.animal.labReports.map((r) => (
-                  <Row key={r.id}>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{r.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {r.labName} · {formatDateTime(r.sampledOn)}
-                      </p>
-                    </div>
-                    <ProvenanceStamp provenance={r.provenance} size="sm" />
-                  </Row>
+                  <div key={r.id}>
+                    <Row>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium">{r.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {r.labName} · {formatDateTime(r.sampledOn)}
+                        </p>
+                      </div>
+                      <ProvenanceStamp provenance={r.provenance} size="sm" />
+                    </Row>
+                    <ul className="divide-y border-t bg-muted/30">
+                      {r.analytes.map((a) => (
+                        <AnalyteRow key={a.name} analyte={a} />
+                      ))}
+                    </ul>
+                  </div>
                 ))}
               </Section>
             )}
@@ -252,10 +279,51 @@ function Section({
   );
 }
 
-function Row({ children }: { children: React.ReactNode }) {
-  return <div className="flex items-center gap-3 px-4 py-3 first:pt-4 last:pb-4">{children}</div>;
+function Row({ children, highlight }: { children: React.ReactNode; highlight?: boolean }) {
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-3 px-4 py-3 first:pt-4 last:pb-4',
+        highlight && 'border-l-4 border-l-destructive bg-destructive/5',
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
-function EmptyRow() {
-  return <p className="px-4 py-4 text-sm text-muted-foreground">Nimic de afișat.</p>;
+function AnalyteRow({ analyte: a }: { analyte: SharedLabReport['analytes'][number] }) {
+  const outOfRange = a.flag === 'above' || a.flag === 'below';
+  return (
+    <li className="flex items-center gap-3 px-4 py-2">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm">{a.name}</p>
+        <p className="text-xs text-muted-foreground">
+          {a.refText ? (
+            <>
+              Interval de referință <span className="font-mono">{a.refText}</span>
+            </>
+          ) : (
+            'Fără interval de referință'
+          )}
+        </p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <p className={cn('font-mono text-sm', outOfRange && 'font-semibold text-destructive')}>
+          {a.valueText}
+          {a.unit ? ` ${a.unit}` : ''}
+        </p>
+        {outOfRange && (
+          <Badge variant="destructive">
+            <AlertTriangle />
+            {a.flag === 'above' ? 'peste interval' : 'sub interval'}
+          </Badge>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function EmptyRow({ text = 'Nimic de afișat.' }: { text?: string }) {
+  return <p className="px-4 py-4 text-sm text-muted-foreground">{text}</p>;
 }

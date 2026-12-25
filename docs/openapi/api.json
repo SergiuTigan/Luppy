@@ -2250,7 +2250,7 @@
             "description": "Hours until the link expires. Omit for a link that never expires."
           },
           "scopes": {
-            "description": "Categories granted, e.g. [\"vaccinations\",\"labs\",\"medications\",\"conditions\",\"weights\"]",
+            "description": "Categories granted, e.g. [\"allergies\",\"vaccinations\",\"labs\",\"medications\",\"conditions\",\"weights\"]",
             "type": "array",
             "items": {
               "type": "string"

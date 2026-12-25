@@ -6,6 +6,16 @@ import { PersonSummaryDto, toPersonSummary } from '../lib/person-summary.dto';
 import { formatRange, formatValue } from '../lib/format-range';
 import { CreateShareLinkDto, ShareLinkResponseDto, ShareViewResponseDto } from './dto';
 
+/** Categories an owner can tick; any left out is reported to the vet as withheld. */
+const SHAREABLE_SCOPES = [
+  'allergies',
+  'vaccinations',
+  'labs',
+  'medications',
+  'conditions',
+  'weights',
+];
+
 @Injectable()
 export class SharingService {
   constructor(
@@ -139,7 +149,9 @@ export class SharingService {
       id: link.id,
       animal,
       scopes: link.scopes,
-      excluded: link.excluded,
+      excluded: [
+        ...new Set([...SHAREABLE_SCOPES.filter((s) => !link.scopes.includes(s)), ...link.excluded]),
+      ],
     });
   }
 
@@ -172,8 +184,6 @@ export class SharingService {
       dobPrecision: animal.dobPrecision,
       dobEstimated: animal.dobEstimated,
       microchip: animal.microchip,
-      currentWeightKg: animal.currentWeightKg,
-      currentWeightOn: animal.currentWeightOn,
       status: animal.status,
     };
 
@@ -186,12 +196,13 @@ export class SharingService {
     if (scopes.includes('labs')) {
       const reports = await this.prisma.labReport.findMany({
         where: { animalId },
-        include: { analytes: true },
+        include: { lab: { select: { name: true } }, analytes: true },
         orderBy: { sampledOn: 'desc' },
       });
       payload.labReports = reports.map((r) => ({
         id: r.id,
         labId: r.labId,
+        labName: r.lab.name,
         sampledOn: r.sampledOn,
         title: r.title,
         provenance: r.provenance,
@@ -221,6 +232,8 @@ export class SharingService {
       });
     }
     if (scopes.includes('weights')) {
+      payload.currentWeightKg = animal.currentWeightKg;
+      payload.currentWeightOn = animal.currentWeightOn;
       payload.weights = await this.prisma.weight.findMany({
         where: { animalId },
         orderBy: { on: 'asc' },
@@ -229,7 +242,7 @@ export class SharingService {
     if (scopes.includes('allergies')) {
       payload.allergies = await this.prisma.allergy.findMany({
         where: { animalId },
-        orderBy: { recordedOn: 'desc' },
+        orderBy: [{ showOnEmergencyCard: 'desc' }, { recordedOn: 'desc' }],
       });
     }
     if (scopes.includes('documents')) {
