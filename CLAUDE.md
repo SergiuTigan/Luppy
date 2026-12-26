@@ -8,8 +8,9 @@ your domain on top. Modeled on a production app's architecture.
 - **pnpm 9.15.4** workspaces (`apps/*` + `packages/*`), **Turborepo** task graph.
 - Root scripts: `pnpm dev | build | lint | test | format`.
 - Husky: `commit-msg` (commitlint / Conventional Commits), `pre-commit`
-  (lint-staged), `pre-push` (blocks direct pushes to `main` — use a PR from
-  `dev`; hotfix escape `git push --no-verify`).
+  (lint-staged), `pre-push` (lint, test and build).
+- **No PRs and no GitHub Actions.** Push straight to the repo and deploy from the
+  Mac with `docker/deploy.sh`.
 
 ## Apps & packages
 
@@ -37,9 +38,9 @@ your domain on top. Modeled on a production app's architecture.
 
 ## Environments
 
-Two isolated stacks (prod + test) — see `docs/ENVIRONMENTS.md`. Branch flow:
-`dev` → test, `main` → prod. Until production, keep `main` and `dev` code-identical
-(only the database differs).
+One live stack, on the Netcup server: https://dobbypet.tigan.dev (web, with the API
+under `/api`). See `docs/ENVIRONMENTS.md`. Work on `dev`, and keep `main` equal to
+what is deployed.
 
 ## Renaming for a new app
 

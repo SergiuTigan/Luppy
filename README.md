@@ -20,7 +20,7 @@ the UI separately.
 | Android  | Kotlin 2.0 · Jetpack Compose · Hilt · Retrofit/Moshi                                                    |
 | Shared   | `@dobby-pet/shared-types` (enums + error codes) · `@dobby-pet/tsconfig` · `@dobby-pet/eslint-config`    |
 | Observ.  | Sentry + PostHog everywhere (optional, no-op when keys empty)                                           |
-| Deploy   | Docker multi-stage · Compose (prod + test stacks) · GitHub Actions                                      |
+| Deploy   | Docker multi-stage · Compose, from the Mac to one server                                                |
 
 ## Layout
 

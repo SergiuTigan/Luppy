@@ -103,7 +103,7 @@ config in `project.yml`):
 
 | Scheme   | Configs                 | Bundle id            | `AppConfig.baseURL`            |
 |----------|-------------------------|----------------------|--------------------------------|
-| `App`    | Debug / Release         | `dev.tigan.dobbypet`      | `https://api.example.com`      |
+| `App`    | Debug / Release         | `dev.tigan.dobbypet`      | `https://dobbypet.tigan.dev`      |
 | `Testapp`| Debug-Test / Release-Test (define `API_TEST`) | `dev.tigan.dobbypet.test` | `https://api-test.example.com` |
 
 Both hosts are **placeholders** — set real hosts in `Core/Config/AppConfig.swift`.

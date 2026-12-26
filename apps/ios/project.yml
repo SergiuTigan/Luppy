@@ -7,7 +7,7 @@ options:
   generateEmptyDirectories: true
 
 # Two environments → two installable apps (different bundle id + display name):
-#   Debug / Release            → App     (prod, api.example.com)
+#   Debug / Release            → App     (prod, dobbypet.tigan.dev)
 #   Debug-Test / Release-Test  → Testapp (test, api-test.example.com; defines API_TEST)
 configs:
   Debug: debug
@@ -81,8 +81,7 @@ targets:
         GENERATE_INFOPLIST_FILE: false
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
-        # TODO: set your Apple Developer Team to enable signing.
-        # DEVELOPMENT_TEAM: XXXXXXXXXX
+        DEVELOPMENT_TEAM: 2C3LQ6B4B4
       configs:
         Debug-Test:
           PRODUCT_BUNDLE_IDENTIFIER: dev.tigan.dobbypet.test

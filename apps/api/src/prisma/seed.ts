@@ -9,7 +9,8 @@ import { seedDobbyPet } from './seed-dobby-pet';
  *   1. System roles + permissions (dynamic RBAC): admin + member
  *   2. Initial admin user — ONLY if no administrator exists, from env:
  *        SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD
- *   3. Default organization row — ONLY if missing (SEED_ORG_NAME, default "App")
+ *   3. Demo accounts and pets — never when NODE_ENV is production
+ *   4. Default organization row — ONLY if missing (SEED_ORG_NAME, default "App")
  *
  * It never deletes data and never overwrites existing users or organizations.
  */
@@ -166,7 +167,8 @@ async function main() {
   const roleIds = await seedRoles();
   await seedAdminUser(roleIds);
   await seedOrganization();
-  await seedDobbyPet(prisma);
+  // Demo accounts have a password that is public in this repo.
+  if (process.env.NODE_ENV !== 'production') await seedDobbyPet(prisma);
 
   console.log('\nSeeding complete!');
 }

@@ -1,7 +1,11 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
 import { withSentryConfig } from '@sentry/nextjs';
 
 const nextConfig: NextConfig = {
+  // Self-contained server for docker/Dockerfile.web, traced from the repo root.
+  output: 'standalone',
+  outputFileTracingRoot: path.join(__dirname, '../..'),
   // Transpile the workspace package so its TS source is compiled by this app.
   transpilePackages: ['@dobby-pet/shared-types'],
 };

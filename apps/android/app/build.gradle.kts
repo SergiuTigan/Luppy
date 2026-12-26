@@ -43,15 +43,15 @@ android {
     }
 
     // Two environments → two installable apps (different applicationId + label).
-    // PLACEHOLDER base URLs — point these at your real API hosts.
-    //   prod    → Dobby Pet      (api.example.com)
+    // The staging URL is still a placeholder: there is no test server.
+    //   prod    → Dobby Pet      (dobbypet.tigan.dev)
     //   staging → Dobby Pet Test (api-test.example.com), applicationId suffixed .test
     flavorDimensions += "env"
     productFlavors {
         create("prod") {
             dimension = "env"
             isDefault = true
-            buildConfigField("String", "BASE_URL", "\"https://api.example.com\"")
+            buildConfigField("String", "BASE_URL", "\"https://dobbypet.tigan.dev\"")
             resValue("string", "app_name", "Dobby Pet")
         }
         create("staging") {

@@ -1,50 +1,48 @@
 # Environments
 
-Two **fully isolated** stacks on one server (distinct project names, containers,
-volumes, networks, host ports). Replace placeholders per project.
+One live stack on the Netcup server. The API and web share one address, so there is
+one DNS record and one certificate.
 
-| Layer             | Prod                      | Test                              |
-| ----------------- | ------------------------- | --------------------------------- |
-| API               | api.example.com           | api-test.example.com              |
-| Web               | app.example.com           | dobby-pet-test.example.com        |
-| Compose project   | `dobby-pet-prod`          | `dobby-pet-test`                  |
-| Postgres (host)   | 5434                      | 5435                              |
-| Redis (host)      | 6380                      | 6381                              |
-| MinIO (host)      | 9002/9003                 | 9004/9005                         |
-| API (host)        | 3001 → 3000               | 3002 → 3000                       |
-| iOS scheme/bundle | App / dev.tigan.dobbypet  | Testapp / dev.tigan.dobbypet.test |
-| Android flavor    | prod / com.tigan.dobbypet | staging / com.tigan.dobbypet.test |
+| Layer           | Production                                                                        |
+| --------------- | --------------------------------------------------------------------------------- |
+| Web             | https://dobbypet.tigan.dev → `127.0.0.1:3051`                                     |
+| API             | https://dobbypet.tigan.dev/api/v1 (`/socket.io` too) → `127.0.0.1:3050`           |
+| Server folder   | `/opt/dobby-pet`, compose project `dobby-pet-prod`                                |
+| Postgres, Redis | not published, compose network only                                               |
+| nginx           | `/etc/nginx/sites-available/dobbypet.tigan.dev`, started from `docker/nginx.conf` |
+| DNS             | Cloudflare, `dobbypet` A and AAAA, DNS only                                       |
+| iOS             | scheme `App`, `dev.tigan.dobbypet`                                                |
+| Android         | flavor `prod`, `com.tigan.dobbypet`                                               |
 
-## Branch → environment
-
-- `dev` → auto-deploys to **test** (`deploy-test.sh`).
-- `main` → auto-deploys to **prod** (`deploy.sh`).
-- `pre-push` hook blocks direct pushes to `main`; open a PR `dev → main`.
-- **Until production:** keep `main` and `dev` code-identical (only the DB differs).
+`docker-compose.test.yml` and `deploy-test.sh` are unused template files. Before
+starting a test stack, take over the loopback ports and `migrate deploy` from the
+production files: they publish ports to the internet and use `db push`.
 
 ## Deploy
 
 ```bash
-# from the repo root, with DEPLOY_SERVER set
-bash docker/deploy.sh           # prod
-bash docker/deploy.sh --seed    # prod + idempotent bootstrap seed
-bash docker/deploy-test.sh      # test
+./docker/deploy.sh          # from the repo root, on the Mac
+./docker/deploy.sh --seed   # also syncs roles and permissions (run it when seed.ts changes)
 ```
 
-Each deploy: rsync repo → ensure RS256 JWT keys in an external docker volume →
-`compose up -d --build` → `prisma db push` → optional seed. TLS via Nginx + Certbot
-in front (not included — configure on the server).
+It ships the last commit (never uncommitted files), creates the JWT keys if missing,
+builds, runs `prisma migrate deploy`, restarts and checks both apps. There are no
+GitHub Actions; the `pre-push` hook runs lint, tests and build.
 
 ## Secrets
 
-- `docker/.env.production` and `docker/.env.test` (git-ignored) — copy from the
-  `.example` files. Hold Postgres/MinIO creds, SMTP, observability keys, `SEED_*`.
-- GitHub Actions secrets for `deploy.yml`: `DEPLOY_SSH_KEY`, `DEPLOY_SERVER`,
-  `ENV_PRODUCTION`, `ENV_TEST` (full env-file contents).
+Only on the server, in `/opt/dobby-pet/docker/.env.production` (see
+`.env.production.example`). The deploy never overwrites it. Changing `FRONTEND_URL`
+needs a new deploy, because it is baked into the web build.
+
+Password reset emails need `SMTP_HOST` and `SMTP_FROM`. While they are blank, nobody
+can recover a password.
+
+The production seed never creates the demo accounts: their password is in this repo.
 
 ## Client env selection
 
-- **web:** `NEXT_PUBLIC_API_URL` per Vercel/host target.
+- **web:** `NEXT_PUBLIC_API_URL`, set from `FRONTEND_URL` at build time.
 - **iOS:** `API_TEST` active-compilation condition switches `AppConfig.baseURL`.
 - **android:** `env` product flavor sets `BuildConfig` base URL.
 
