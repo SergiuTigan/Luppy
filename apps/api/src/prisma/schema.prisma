@@ -82,6 +82,7 @@ model User {
   // Relations
   role          Role?          @relation(fields: [roleId], references: [id])
   refreshTokens RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
   person        Person?
 
   @@index([roleId])
@@ -102,6 +103,24 @@ model RefreshToken {
   // Indexes
   @@index([userId])
   @@index([tokenHash])
+}
+
+/// Single-use password reset token. Only the SHA-256 of the emailed token is
+/// stored: it is 256 random bits, so a slow hash would add nothing and would
+/// prevent looking it up.
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([userId])
 }
 
 // ============================================================================

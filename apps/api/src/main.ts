@@ -5,6 +5,7 @@ import './instrument';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger as PinoLogger } from 'nestjs-pino';
@@ -12,13 +13,17 @@ import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
 
   const configService = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 
   // Use Pino as the application logger
   app.useLogger(app.get(PinoLogger));
+
+  // Take the client IP from X-Forwarded-For only when the request came through a
+  // private address (the reverse proxy). Rate limits are counted per client IP.
+  app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
 
   // Security
   app.use(helmet());

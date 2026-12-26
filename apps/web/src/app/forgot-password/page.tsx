@@ -7,22 +7,32 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, MailCheck, ArrowLeft } from 'lucide-react';
 import { APP_LOGO_LETTER } from '@/lib/config';
+import type { ApiErrorShape } from '@/lib/types';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
     try {
       await auth.forgotPassword(email);
-    } finally {
-      // Always show success — no account enumeration.
+      // Same answer whether or not the account exists.
       setSent(true);
+    } catch (err: unknown) {
+      setError(
+        (err as Partial<ApiErrorShape>).status === 429
+          ? 'Prea multe încercări. Așteaptă puțin și încearcă din nou.'
+          : 'Nu am putut trimite cererea. Încearcă din nou.',
+      );
+    } finally {
       setLoading(false);
     }
   };
@@ -35,10 +45,11 @@ export default function ForgotPasswordPage() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
               <MailCheck className="h-8 w-8 text-green-600 dark:text-green-400" />
             </div>
-            <CardTitle className="text-2xl">Check your email</CardTitle>
+            <CardTitle className="text-2xl">Verifică-ți emailul</CardTitle>
             <CardDescription>
-              If an account exists for <span className="font-medium text-foreground">{email}</span>,
-              we&apos;ve sent a password reset link. The link expires in 1 hour.
+              Dacă există un cont pentru{' '}
+              <span className="font-medium text-foreground">{email}</span>, vei primi un link de
+              resetare a parolei. Linkul este valabil o oră.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -47,7 +58,7 @@ export default function ForgotPasswordPage() {
               className={buttonVariants({ variant: 'outline', className: 'w-full' })}
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to sign in
+              Înapoi la autentificare
             </Link>
           </CardContent>
         </Card>
@@ -62,19 +73,25 @@ export default function ForgotPasswordPage() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-2xl font-bold text-primary-foreground">
             {APP_LOGO_LETTER}
           </div>
-          <CardTitle className="text-2xl">Reset password</CardTitle>
+          <CardTitle className="text-2xl">Resetează parola</CardTitle>
           <CardDescription>
-            Enter your email and we&apos;ll send you a link to set a new password.
+            Scrie-ți emailul și îți trimitem un link ca să alegi o parolă nouă.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                autoComplete="email"
+                placeholder="nume@exemplu.ro"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -83,14 +100,14 @@ export default function ForgotPasswordPage() {
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Send reset link
+              Trimite linkul
             </Button>
             <Link
               href="/login"
               className={buttonVariants({ variant: 'ghost', className: 'w-full' })}
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to sign in
+              Înapoi la autentificare
             </Link>
           </form>
         </CardContent>

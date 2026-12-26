@@ -1,5 +1,89 @@
 openapi: 3.0.0
 paths:
+  /api/v1/auth/register:
+    post:
+      operationId: AuthController_register
+      summary: Create an owner account with an empty household and sign in
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDto'
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponseDto'
+        '409':
+          description: Email already registered
+        '429':
+          description: Too many attempts
+      tags:
+        - auth
+  /api/v1/auth/forgot-password:
+    post:
+      operationId: AuthController_forgotPassword
+      summary: Request a reset link. Same answer whether or not the email exists
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordDto'
+      responses:
+        '204':
+          description: Request accepted
+        '429':
+          description: Too many attempts
+      tags:
+        - auth
+  /api/v1/auth/reset-status:
+    post:
+      operationId: AuthController_resetStatus
+      summary: Check whether a reset token can still be used
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetStatusDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetStatusResponseDto'
+        '429':
+          description: Too many attempts
+      tags:
+        - auth
+  /api/v1/auth/reset-password:
+    post:
+      operationId: AuthController_resetPassword
+      summary: Set a new password, unlock the account and end all sessions
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordDto'
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          description: Token invalid, expired or already used
+        '429':
+          description: Too many attempts
+      tags:
+        - auth
   /api/v1/auth/login:
     post:
       operationId: AuthController_login
@@ -1051,9 +1135,13 @@ components:
       bearerFormat: JWT
       type: http
   schemas:
-    LoginDto:
+    RegisterDto:
       type: object
       properties:
+        name:
+          type: string
+          example: Ana Popescu
+          description: Name shown in the household
         email:
           type: string
           example: user@example.com
@@ -1061,9 +1149,10 @@ components:
         password:
           type: string
           example: P@ssw0rd!
-          description: User password (min 8 characters)
           minLength: 8
+          maxLength: 128
       required:
+        - name
         - email
         - password
     RoleInfoDto:
@@ -1135,6 +1224,65 @@ components:
         - accessToken
         - refreshToken
         - user
+    ForgotPasswordDto:
+      type: object
+      properties:
+        email:
+          type: string
+          example: user@example.com
+          description: User email address
+      required:
+        - email
+    ResetStatusDto:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Token from the emailed reset link
+      required:
+        - token
+    ResetStatusResponseDto:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - invalid
+            - expired
+            - used
+      required:
+        - valid
+    ResetPasswordDto:
+      type: object
+      properties:
+        token:
+          type: string
+          description: Token from the emailed reset link
+        newPassword:
+          type: string
+          example: N3wP@ssw0rd!
+          minLength: 8
+          maxLength: 128
+      required:
+        - token
+        - newPassword
+    LoginDto:
+      type: object
+      properties:
+        email:
+          type: string
+          example: user@example.com
+          description: User email address
+        password:
+          type: string
+          example: P@ssw0rd!
+          description: User password (min 8 characters)
+          minLength: 8
+      required:
+        - email
+        - password
     RefreshTokenDto:
       type: object
       properties:

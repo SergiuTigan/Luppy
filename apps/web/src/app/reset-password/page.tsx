@@ -1,69 +1,73 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { auth } from '@/lib/api';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, CheckCircle2, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { Loader2, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { APP_LOGO_LETTER } from '@/lib/config';
+import type { ApiErrorShape } from '@/lib/types';
+
+type LinkCheck = 'checking' | 'valid' | 'invalid' | 'expired' | 'used' | 'unavailable';
+
+const LINK_PROBLEMS: Record<
+  Exclude<LinkCheck, 'checking' | 'valid'>,
+  { title: string; description: string }
+> = {
+  invalid: {
+    title: 'Link invalid',
+    description: 'Deschide din nou linkul din email sau cere unul nou.',
+  },
+  expired: {
+    title: 'Link expirat',
+    description: 'Linkul a fost valabil o oră. Cere unul nou ca să îți resetezi parola.',
+  },
+  used: {
+    title: 'Link deja folosit',
+    description: 'Dacă ți-ai schimbat deja parola, intră în cont. Altfel, cere un link nou.',
+  },
+  unavailable: {
+    title: 'Nu am putut verifica linkul',
+    description: 'Așteaptă puțin, apoi deschide din nou linkul din email.',
+  },
+};
 
 export default function ResetPasswordPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
-      }
-    >
-      <ResetPasswordForm />
-    </Suspense>
-  );
-}
-
-function ResetPasswordForm() {
-  const searchParams = useSearchParams();
-  const token = searchParams.get('token');
-
+  // The token arrives in the URL fragment, which is never sent to a server.
+  const [token, setToken] = useState('');
+  const [linkCheck, setLinkCheck] = useState<LinkCheck>('checking');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [checking, setChecking] = useState(true);
-  const [tokenStatus, setTokenStatus] = useState<{
-    valid: boolean;
-    reason?: string;
-    purpose?: 'RESET' | 'REACTIVATION';
-  } | null>(null);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    if (!token) {
-      setChecking(false);
-      return;
-    }
-    auth.resetStatus(token).then((status) => {
-      setTokenStatus(status);
-      setChecking(false);
+    let ignore = false;
+    const fromLink = new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '';
+    const check: Promise<LinkCheck> = fromLink
+      ? auth
+          .resetStatus(fromLink)
+          .then((status) => (status.valid ? 'valid' : (status.reason ?? 'invalid')))
+          .catch(() => 'unavailable')
+      : Promise.resolve('invalid');
+    check.then((result) => {
+      if (ignore) return;
+      // Drop the token from the address bar, history and analytics URLs.
+      window.history.replaceState(null, '', window.location.pathname);
+      setToken(fromLink);
+      setLinkCheck(result);
     });
-  }, [token]);
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
-  if (!token) {
-    return (
-      <StatusCard
-        title="Invalid link"
-        description="This reset link does not contain a valid token. Check the email you received."
-      />
-    );
-  }
-
-  if (checking) {
+  if (linkCheck === 'checking') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -71,23 +75,8 @@ function ResetPasswordForm() {
     );
   }
 
-  if (tokenStatus && !tokenStatus.valid) {
-    const messages: Record<string, { title: string; desc: string }> = {
-      used: {
-        title: 'Link already used',
-        desc: 'This link has already been used. If you set your password, sign in from the login page. Otherwise request a new link.',
-      },
-      expired: {
-        title: 'Link expired',
-        desc: 'This link has expired. Request a new reset link from the sign-in page.',
-      },
-      invalid: {
-        title: 'Invalid link',
-        desc: 'The reset token is not valid. Check the email you received.',
-      },
-    };
-    const msg = messages[tokenStatus.reason || 'invalid'];
-    return <StatusCard title={msg.title} description={msg.desc} />;
+  if (linkCheck !== 'valid') {
+    return <StatusCard {...LINK_PROBLEMS[linkCheck]} />;
   }
 
   if (success) {
@@ -98,26 +87,24 @@ function ResetPasswordForm() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
               <CheckCircle2 className="h-8 w-8 text-green-600 dark:text-green-400" />
             </div>
-            <CardTitle className="text-2xl">Password set</CardTitle>
-            <CardDescription>Redirecting you to the sign-in page...</CardDescription>
+            <CardTitle className="text-2xl">Parola a fost schimbată</CardTitle>
+            <CardDescription>Te ducem la pagina de autentificare...</CardDescription>
           </CardHeader>
         </Card>
       </div>
     );
   }
 
-  const isReactivation = tokenStatus?.purpose === 'REACTIVATION';
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError('Parola trebuie să aibă cel puțin 8 caractere.');
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('Parolele nu coincid.');
       return;
     }
 
@@ -129,14 +116,12 @@ function ResetPasswordForm() {
         window.location.href = '/login';
       }, 1500);
     } catch (err: unknown) {
-      const msg = (err as { message?: string }).message || '';
-      if (msg.includes('reuse') || msg.includes('PASSWORD_REUSED')) {
-        setError('You cannot reuse a recent password. Choose a new one.');
-      } else if (msg.includes('expired')) {
-        setError('This link has expired. Request a new reset link.');
-      } else {
-        setError(msg || 'Something went wrong. Please try again.');
-      }
+      const { status, message } = err as Partial<ApiErrorShape>;
+      setError(
+        (status === 400 || status === 429) && message
+          ? message
+          : 'Nu am putut schimba parola. Încearcă din nou.',
+      );
     } finally {
       setLoading(false);
     }
@@ -149,13 +134,9 @@ function ResetPasswordForm() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-2xl font-bold text-primary-foreground">
             {APP_LOGO_LETTER}
           </div>
-          <CardTitle className="text-2xl">
-            {isReactivation ? 'Account reactivated' : 'Set a new password'}
-          </CardTitle>
+          <CardTitle className="text-2xl">Alege o parolă nouă</CardTitle>
           <CardDescription>
-            {isReactivation
-              ? 'Your account has been reactivated. For security, set a new password to continue.'
-              : 'Choose a new password for your account.'}
+            După schimbare vei fi deconectat de pe toate dispozitivele.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -166,44 +147,34 @@ function ResetPasswordForm() {
               </Alert>
             )}
             <div className="space-y-2">
-              <Label htmlFor="password">New password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="At least 8 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={8}
-                  autoFocus
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  tabIndex={-1}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
+              <Label htmlFor="password">Parolă nouă</Label>
+              <PasswordInput
+                id="password"
+                autoComplete="new-password"
+                placeholder="Cel puțin 8 caractere"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+                maxLength={128}
+                autoFocus
+              />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm new password</Label>
-              <Input
+              <Label htmlFor="confirmPassword">Repetă parola nouă</Label>
+              <PasswordInput
                 id="confirmPassword"
-                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 minLength={8}
+                maxLength={128}
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Set password
+              Schimbă parola
             </Button>
           </form>
         </CardContent>
@@ -220,13 +191,16 @@ function StatusCard({ title, description }: { title: string; description: string
           <CardTitle className="text-2xl">{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-2">
+          <Link href="/forgot-password" className={buttonVariants({ className: 'w-full' })}>
+            Cere un link nou
+          </Link>
           <Link
             href="/login"
             className={buttonVariants({ variant: 'outline', className: 'w-full' })}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to sign in
+            Înapoi la autentificare
           </Link>
         </CardContent>
       </Card>

@@ -5,7 +5,7 @@ authored). Source of truth for demo data: `docs/design/fixtures.js`.
 
 All routes below are namespaced under `/api/v1/dobby-pet/*` alongside the
 template's existing `/api/v1/auth/*` and `/api/v1/users/*`. Auth is the
-template's existing JWT RS256 flow — no changes to `auth`/`users` modules.
+template's existing JWT RS256 flow, plus self-service sign-up and password reset (see Auth endpoints).
 Every route requires `JwtAuthGuard` and returns data scoped to the
 authenticated user's `Account` (via `Person.userId` → `Account.holderId` or
 `AccountMember`), **except** `GET /api/v1/dobby-pet/share/:token` which is public.
@@ -20,6 +20,17 @@ authenticated user's `Account` (via `Person.userId` → `Account.holderId` or
 
 `Dr. Andrei Ionescu` (vet) has **no** login — he only ever arrives through
 `GET /api/v1/dobby-pet/share/:token` (fixture token maps to `sl_active`).
+
+## Auth endpoints
+
+Under `/api/v1/auth`. All four are public and rate limited per client IP (429).
+
+| Method & path           | Body                        | Returns                                                                                          |
+| ----------------------- | --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `POST /register`        | `{ name, email, password }` | 201 with tokens + user. Creates User (`member`), Person and an empty Account. 409 if email taken |
+| `POST /forgot-password` | `{ email }`                 | 204 always, whether or not the email exists. At most 3 emails per account per hour               |
+| `POST /reset-status`    | `{ token }`                 | `{ valid, reason? }`, reason is `invalid`, `expired` or `used`                                   |
+| `POST /reset-password`  | `{ token, newPassword }`    | 204. Unlocks a locked account, ends all sessions, spends the token. 400 if it can't be used      |
 
 ## Endpoints
 

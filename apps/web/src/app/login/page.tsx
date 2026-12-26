@@ -6,18 +6,19 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { APP_NAME, APP_LOGO_LETTER } from '@/lib/config';
+import { ErrorCode, type ApiErrorShape } from '@/lib/types';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -29,13 +30,17 @@ export default function LoginPage() {
       await login(email, password);
       router.push('/');
     } catch (err: unknown) {
-      const msg = (err as { message?: string }).message || '';
-      if (msg.toLowerCase().includes('locked')) {
+      const { status, code, message } = err as Partial<ApiErrorShape>;
+      if (code === ErrorCode.ACCOUNT_LOCKED) {
         setError(
-          'This account is locked after too many failed attempts. Reset your password to recover it.',
+          'Contul este blocat după prea multe încercări. Resetează-ți parola ca să îl deblochezi.',
         );
+      } else if (status === 403 && message) {
+        setError(message);
+      } else if (status === 400 || status === 401) {
+        setError('Email sau parolă incorecte.');
       } else {
-        setError('Incorrect email or password');
+        setError('Nu ne-am putut conecta. Încearcă din nou.');
       }
     } finally {
       setLoading(false);
@@ -50,7 +55,7 @@ export default function LoginPage() {
             {APP_LOGO_LETTER}
           </div>
           <CardTitle className="text-2xl">{APP_NAME}</CardTitle>
-          <CardDescription>Sign in to your account</CardDescription>
+          <CardDescription>Intră în contul tău</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -64,7 +69,8 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                autoComplete="email"
+                placeholder="nume@exemplu.ro"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -73,38 +79,32 @@ export default function LoginPage() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Parolă</Label>
                 <Link
                   href="/forgot-password"
                   className="text-sm text-muted-foreground hover:text-foreground hover:underline"
                 >
-                  Forgot password?
+                  Ai uitat parola?
                 </Link>
               </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  tabIndex={-1}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
+              <PasswordInput
+                id="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign in
+              Intră în cont
             </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              Nu ai cont?{' '}
+              <Link href="/register" className="text-foreground underline underline-offset-4">
+                Creează unul
+              </Link>
+            </p>
           </form>
         </CardContent>
       </Card>

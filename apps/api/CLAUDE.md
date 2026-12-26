@@ -27,12 +27,14 @@ src/
 │   ├── decorators/    CheckPolicies re-export (CASL)
 │   └── dto/           PaginatedDto<T>, ApiErrorDto
 ├── prisma/
-│   ├── schema.prisma  Identity models only: Role, RolePermission, User, RefreshToken, Organization
+│   ├── schema.prisma  Identity models only: Role, RolePermission, User, RefreshToken, PasswordResetToken, Organization
 │   ├── prisma.service.ts   Global PrismaClient (OnModuleInit, shutdown hooks)
 │   └── seed.ts        Idempotent seed: roles (admin + member) + permissions, admin user, organization
 ├── websocket/         Socket.IO gateway (/ws) + WebsocketService.emit(event, payload, room?)
 └── modules/
     ├── auth/          JWT RS256 login, refresh-token rotation, logout, /me; argon2; lockout after 5 fails; CASL ability factory + PoliciesGuard
+    │                  self-service register, forgot/reset password (rate limited per IP)
+    ├── mail/          MailService over SMTP (nodemailer); no SMTP ⇒ link logged in development only
     ├── users/         Generic CRUD: create / find / list (paginated) / update / disable; CASL-guarded
     └── health/        GET /health (liveness) + GET /health/ready (DB readiness)
 ```
@@ -44,6 +46,8 @@ src/
 - **User** — `id` (uuid), `email` (unique), `passwordHash` (argon2), `status` (`AccountStatus`:
   ACTIVE/INVITED/LOCKED/DISABLED), `failedLoginAttempts`, `lockedAt`, `roleId` FK, timestamps.
 - **RefreshToken** — hashed, rotated on every refresh; revoked on logout/lockout/disable.
+- **PasswordResetToken** — SHA-256 of a one-hour, single-use token. The link carries it in the URL
+  fragment and `reset-status` is a POST, so it never reaches request logs. Keep it that way.
 - **Organization** — single white-label row (`name`, `branding` JSON).
 
 ## Conventions
@@ -65,6 +69,13 @@ src/
   (`assertAnimalWritable`, `assertRecordEditable`) and sets `provenance: OWNER` + `recordedById`
   server-side. Weight writes also sync `Animal.currentWeightKg/On`. Rules: `docs/API_CONTRACT.md`.
   Date/null-handling DTO decorators are in `lib/input-validators.ts`.
+- **Registration** (`auth/registration.service.ts`) creates User (`member`) + Person + Account + the
+  holder's AccountMember in one transaction. Without a Person every domain route answers 403. Emails are
+  not verified, so never link an existing Person by email. A taken email answers 409 (decided).
+- **Password reset** answers 204 whether or not the email exists and works detached from the request.
+  A reset unlocks LOCKED accounts and revokes all sessions; DISABLED accounts stay disabled.
+- **Rate limits** use `ThrottlerGuard` + `@Throttle` per route, counted in memory per client IP. `main.ts`
+  trusts `X-Forwarded-For` only from private addresses (the reverse proxy must set it).
 - **Reminders** are computed on read in `reminders/reminder-rules.ts` (latest vaccine/medication dose +
   stored rows, Europe/Bucharest day, `DUE_WINDOW_DAYS`). Never trust `Reminder.state`/`days`.
 - **Multi-table writes** run inside `prisma.$transaction`.
@@ -102,7 +113,8 @@ pnpm --filter @dobby-pet/api openapi:export    # → <repo>/docs/openapi/{api.js
 
 Required: `DATABASE_URL`, `REDIS_URL`, `JWT_PRIVATE_KEY_PATH`/`JWT_PUBLIC_KEY_PATH`.
 Defaults: `JWT_ACCESS_EXPIRY` (15m), `JWT_REFRESH_EXPIRY` (7d), `PORT` (3000), `CORS_ORIGINS` (*).
-Optional (blank = no-op): `S3_*`, `SMTP_*`, `SENTRY_DSN`/`SENTRY_ENVIRONMENT`,
+Optional (blank = no-op): `S3_*`, `SMTP_*` (email needs `SMTP_HOST` + `SMTP_FROM`; reset links use
+`FRONTEND_URL`), `SENTRY_DSN`/`SENTRY_ENVIRONMENT`,
 `POSTHOG_API_KEY`/`POSTHOG_HOST`, `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`/`SEED_ORG_NAME`.
 See `.env.example`.
 

@@ -41,6 +41,17 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface ResetStatus {
+  valid: boolean;
+  reason?: 'invalid' | 'expired' | 'used';
+}
+
 export interface AcceptInviteRequest {
   token: string;
   firstName: string;

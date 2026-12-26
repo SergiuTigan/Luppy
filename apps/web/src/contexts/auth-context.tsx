@@ -3,13 +3,14 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import { auth } from '@/lib/api';
 import { isPosthogEnabled, posthog } from '@/lib/posthog';
-import type { User } from '@/lib/types';
+import type { LoginResponse, RegisterRequest, User } from '@/lib/types';
 
 interface AuthState {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -44,12 +45,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh]);
 
-  const login = async (email: string, password: string) => {
-    const res = await auth.login(email, password);
+  const startSession = async (res: LoginResponse) => {
     localStorage.setItem('accessToken', res.accessToken);
     localStorage.setItem('refreshToken', res.refreshToken);
     await refresh();
   };
+
+  const login = async (email: string, password: string) =>
+    startSession(await auth.login(email, password));
+
+  const register = async (data: RegisterRequest) => startSession(await auth.register(data));
 
   const logout = async () => {
     try {
@@ -68,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, isAuthenticated: !!user, login, logout, refresh }}
+      value={{ user, isLoading, isAuthenticated: !!user, login, register, logout, refresh }}
     >
       {children}
     </AuthContext.Provider>

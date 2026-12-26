@@ -1,12 +1,16 @@
 import { Injectable, Logger, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AccountStatus } from '@prisma/client';
+import { AccountStatus, Prisma } from '@prisma/client';
 import { ErrorCode } from '@dobby-pet/shared-types';
 import * as argon2 from 'argon2';
 import { v4 as uuidv4 } from 'uuid';
 
 import { PrismaService } from '@/prisma/prisma.service';
+
+type UserWithRole = Prisma.UserGetPayload<{
+  include: { role: { include: { permissions: { select: { action: true; subject: true } } } } };
+}>;
 
 /** Lock the account after this many consecutive failed login attempts. */
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
@@ -105,12 +109,16 @@ export class AuthService {
       });
     }
 
-    // Multi-device: each login gets its own refresh token; other devices'
-    // sessions are not revoked here.
-    const roleSlug = user.role?.slug ?? null;
-    const tokens = await this.generateTokens(user.id, user.email, roleSlug ?? '');
-
     this.logger.log(`User ${user.email} logged in`);
+    return this.createSession(user);
+  }
+
+  /**
+   * Issues tokens for an already authenticated user. Multi-device: each session
+   * gets its own refresh token; other devices' sessions are not revoked here.
+   */
+  async createSession(user: UserWithRole) {
+    const tokens = await this.generateTokens(user.id, user.email, user.role?.slug ?? '');
 
     return {
       accessToken: tokens.accessToken,

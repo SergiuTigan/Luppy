@@ -15,6 +15,8 @@
 
 import type {
   AcceptInviteRequest,
+  RegisterRequest,
+  ResetStatus,
   InviteUserRequest,
   LoginResponse,
   Paginated,
@@ -67,7 +69,13 @@ function getToken(): string | null {
 
 // Public/auth pages must not be bounced to /login when a stale token's session
 // can't be refreshed (e.g. a locked account opening a reset link).
-const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/accept-invite'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/accept-invite',
+];
 function onPublicPage(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -172,6 +180,13 @@ export const auth = {
       body: JSON.stringify({ email, password }),
     }),
 
+  register: (data: RegisterRequest) =>
+    request<LoginResponse>(
+      '/api/v1/auth/register',
+      { method: 'POST', body: JSON.stringify(data) },
+      201,
+    ),
+
   me: () => request<User>('/api/v1/auth/me'),
 
   logout: () =>
@@ -181,19 +196,30 @@ export const auth = {
     }),
 
   forgotPassword: async (email: string): Promise<void> => {
-    // Always resolves regardless of whether the account exists (no enumeration).
-    await fetch(`${API_BASE}/api/v1/auth/forgot-password`, {
+    // Succeeds whether or not the account exists (no enumeration). Throws only
+    // for failures that say nothing about the account, such as rate limiting.
+    const res = await fetch(`${API_BASE}/api/v1/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
     });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, err.errorCode ?? err.code, err.message);
+    }
   },
 
-  resetStatus: async (
-    token: string,
-  ): Promise<{ valid: boolean; reason?: string; purpose?: 'RESET' | 'REACTIVATION' }> => {
-    const res = await fetch(`${API_BASE}/api/v1/auth/reset-status/${token}`);
-    if (!res.ok) return { valid: false, reason: 'invalid' };
+  // POST keeps the token out of URLs, and so out of server logs.
+  resetStatus: async (token: string): Promise<ResetStatus> => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/reset-status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, err.errorCode ?? err.code, err.message);
+    }
     return res.json();
   },
 

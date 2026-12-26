@@ -25,8 +25,9 @@ apps/web/
 │   │   ├── not-found.tsx         # 404
 │   │   ├── global-error.tsx      # root error boundary (reports to Sentry)
 │   │   ├── login/                # public: email/password sign-in
+│   │   ├── register/             # public: create an account, lands in an empty household
 │   │   ├── forgot-password/      # public: request reset link
-│   │   ├── reset-password/       # public: set new password (token from ?token=)
+│   │   ├── reset-password/       # public: set new password (token from #token=, then removed from the URL)
 │   │   ├── accept-invite/        # public: create account from invite (?token=)
 │   │   └── (dashboard)/          # PROTECTED route group (auth gate in layout)
 │   │       ├── layout.tsx        # redirects unauthenticated → /login; sidebar shell
@@ -69,7 +70,7 @@ live in exactly one place.
   logout). After a successful refresh the original request is replayed once.
 - **Typed errors**: failures throw `ApiError { status, code, message }`.
 - **Public-page guard**: when refresh fails, the client clears tokens but does
-  NOT redirect away from `/login`, `/forgot-password`, `/reset-password`, or
+  NOT redirect away from `/login`, `/register`, `/forgot-password`, `/reset-password`, or
   `/accept-invite` (a locked user opening a reset link shouldn't be bounced).
 
 ### Adding a new resource
@@ -92,7 +93,7 @@ Never call `fetch` directly from a component — go through `api.ts`.
 
 - `AuthProvider` loads the session on mount (if an `accessToken` exists),
   stores tokens in `localStorage`, and identifies/resets the PostHog user.
-- `useAuth()` → `{ user, isLoading, isAuthenticated, login, logout, refresh }`.
+- `useAuth()` → `{ user, isLoading, isAuthenticated, login, register, logout, refresh }`.
 - `usePermissions()` → `can(action, subject)` — a **placeholder** CASL-style map
   for UI gating only. Real authorization is enforced by the backend. Replace
   `roleRules` (example slugs `admin` / `member`) with your roles, or fetch rules
