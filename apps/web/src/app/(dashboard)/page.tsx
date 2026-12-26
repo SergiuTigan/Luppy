@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { speciesLabels, reminderStateLabels, reminderStateClasses } from '@/lib/constants';
-import { formatDate, formatKg } from '@/lib/format';
+import { formatDate, formatKg, formatReminderDays } from '@/lib/format';
 import type { AnimalSummary } from '@/lib/types';
 
 // `Account.animals`/`archivedAnimals` (from `GET /account/me`) are a lean
@@ -119,7 +119,7 @@ export default function HouseholdPage() {
                       </p>
                     </div>
                     <Badge className={reminderStateClasses[r.state]}>
-                      {reminderStateLabels[r.state]} · {r.days} zile
+                      {reminderStateLabels[r.state]} · {formatReminderDays(r.state, r.days)}
                     </Badge>
                   </li>
                 );

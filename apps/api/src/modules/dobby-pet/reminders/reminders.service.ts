@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { AnimalStatus } from '@prisma/client';
 
 import { PrismaService } from '@/prisma/prisma.service';
 import { AccountAccessService } from '../lib/account-access.service';
 import { ReminderResponseDto } from './dto';
-
-/** OVERDUE first, then DUE, then UPCOMING. */
-const STATE_ORDER: Record<string, number> = { OVERDUE: 0, DUE: 1, UPCOMING: 2 };
+import { buildReminders } from './reminder-rules';
 
 @Injectable()
 export class RemindersService {
@@ -14,30 +13,39 @@ export class RemindersService {
     private readonly access: AccountAccessService,
   ) {}
 
-  /** Account-wide, across all of the caller's animals. */
-  async findAll(userId: string): Promise<ReminderResponseDto[]> {
+  /**
+   * Account-wide, across all of the caller's living animals. Computed on every
+   * read: the stored `Reminder.state` / `Reminder.days` go stale and are ignored.
+   */
+  async findAll(userId: string, now = new Date()): Promise<ReminderResponseDto[]> {
     const { accountIds } = await this.access.resolve(userId);
+    const where = {
+      animal: { accountId: { in: accountIds }, status: AnimalStatus.ACTIVE },
+    };
 
-    const rows = await this.prisma.reminder.findMany({
-      where: { animal: { accountId: { in: accountIds } } },
-    });
+    const [vaccinations, medications, stored] = await Promise.all([
+      this.prisma.vaccination.findMany({
+        where,
+        select: { id: true, animalId: true, disease: true, givenOn: true, validUntil: true },
+      }),
+      this.prisma.medication.findMany({
+        where,
+        select: {
+          id: true,
+          animalId: true,
+          name: true,
+          startedOn: true,
+          reviewOn: true,
+          nextDue: true,
+          status: true,
+        },
+      }),
+      this.prisma.reminder.findMany({
+        where,
+        select: { id: true, animalId: true, what: true, dueOn: true, fromRef: true },
+      }),
+    ]);
 
-    return rows
-      .map(
-        (r) =>
-          new ReminderResponseDto({
-            id: r.id,
-            animalId: r.animalId,
-            what: r.what,
-            state: r.state,
-            days: r.days,
-            dueOn: r.dueOn,
-            fromRef: r.fromRef,
-          }),
-      )
-      .sort((a, b) => {
-        const stateDiff = (STATE_ORDER[a.state] ?? 99) - (STATE_ORDER[b.state] ?? 99);
-        return stateDiff !== 0 ? stateDiff : a.days - b.days;
-      });
+    return buildReminders({ vaccinations, medications, stored }, now);
   }
 }

@@ -65,6 +65,8 @@ src/
   (`assertAnimalWritable`, `assertRecordEditable`) and sets `provenance: OWNER` + `recordedById`
   server-side. Weight writes also sync `Animal.currentWeightKg/On`. Rules: `docs/API_CONTRACT.md`.
   Date/null-handling DTO decorators are in `lib/input-validators.ts`.
+- **Reminders** are computed on read in `reminders/reminder-rules.ts` (latest vaccine/medication dose +
+  stored rows, Europe/Bucharest day, `DUE_WINDOW_DAYS`). Never trust `Reminder.state`/`days`.
 - **Multi-table writes** run inside `prisma.$transaction`.
 
 ## How to extend — add a module as a vertical slice

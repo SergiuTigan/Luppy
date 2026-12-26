@@ -1020,7 +1020,9 @@ paths:
     get:
       operationId: RemindersController_findAll
       summary: Account-wide reminders
-      description: All animals, sorted state (overdue→due→upcoming) then days.
+      description: >-
+        All living animals. Computed on read from vaccinations, medications and stored reminders; sorted state
+        (overdue→due→upcoming) then days.
       parameters: []
       responses:
         '200':
@@ -2380,11 +2382,13 @@ components:
             - UPCOMING
         days:
           type: number
+          description: Days late when OVERDUE, days left otherwise (0 = today)
         dueOn:
           type: string
         fromRef:
           type: object
           nullable: true
+          description: Source record, when there is one
       required:
         - id
         - animalId

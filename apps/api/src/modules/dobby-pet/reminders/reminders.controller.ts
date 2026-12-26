@@ -18,7 +18,8 @@ export class RemindersController {
   @CheckPolicies((ability) => ability.can('read', 'Reminder'))
   @ApiOperation({
     summary: 'Account-wide reminders',
-    description: 'All animals, sorted state (overdue→due→upcoming) then days.',
+    description:
+      'All living animals. Computed on read from vaccinations, medications and stored reminders; sorted state (overdue→due→upcoming) then days.',
   })
   @ApiOkResponse({ type: [ReminderResponseDto] })
   async findAll(@CurrentUser() user: JwtPayload): Promise<ReminderResponseDto[]> {

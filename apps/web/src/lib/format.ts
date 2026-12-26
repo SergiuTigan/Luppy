@@ -1,6 +1,6 @@
 // Date/weight formatting helpers for the Dobby Pet domain. Locale is fixed to
 // ro-RO per docs/API_CONTRACT.md / fixtures.js `meta.locale`.
-import type { AnimalDobFields, DatePrecision } from './types';
+import type { AnimalDobFields, DatePrecision, ReminderState } from './types';
 
 const MONTHS_RO = [
   'ianuarie',
@@ -74,6 +74,22 @@ export function formatAge(dob: AnimalDobFields, today = new Date()): string {
   const years = ageYears(dob, today);
   const suffix = years === 1 ? 'an' : 'ani';
   return dob.dobEstimated ? `cca ${years} ${suffix}` : `${years} ${suffix}`;
+}
+
+/** Romanian day count: "o zi", "13 zile", "53 de zile". */
+export function formatDays(days: number): string {
+  if (days === 1) return 'o zi';
+  const lastTwo = days % 100;
+  const needsDe = days !== 0 && (lastTwo === 0 || lastTwo >= 20);
+  return `${days} ${needsDe ? 'de ' : ''}zile`;
+}
+
+/** When a reminder falls: "de 53 de zile" (late), "azi", "mâine", "în 13 zile". */
+export function formatReminderDays(state: ReminderState, days: number): string {
+  if (state === 'OVERDUE') return `de ${formatDays(days)}`;
+  if (days === 0) return 'azi';
+  if (days === 1) return 'mâine';
+  return `în ${formatDays(days)}`;
 }
 
 export function formatKg(kg: number): string {

@@ -607,6 +607,8 @@ model HealthTest {
 /// Derived-looking but stored: a reminder is computed once (from a
 /// vaccination/medication/lab due date) and persisted so its `state` (overdue/
 /// due/upcoming) and `days` don't have to be recomputed against "today" client-side.
+/// `state` and `days` are a snapshot from when the row was written. The API
+/// ignores them and computes both from `dueOn` on read.
 model Reminder {
   id       String        @id @default(uuid()) @db.Uuid
   animalId String        @db.Uuid
