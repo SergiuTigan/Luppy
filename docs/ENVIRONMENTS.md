@@ -40,6 +40,22 @@ can recover a password.
 
 The production seed never creates the demo accounts: their password is in this repo.
 
+## Backups
+
+`docker/backup.sh` dumps the database every night at 03:50 (server time) to
+`/srv/backups/dobby-pet` on the same server and keeps 14 days. Log:
+`/var/log/dobby-pet-backup.log`. The schedule is in `/etc/cron.d/dobby-pet-backup`:
+
+```
+50 3 * * * root /opt/dobby-pet/docker/backup.sh >> /var/log/dobby-pet-backup.log 2>&1
+```
+
+Check that the newest copy restores (uses a throwaway container, not the live database):
+`ssh root@159.195.248.20 /opt/dobby-pet/docker/backup.sh --test-restore`
+
+Not covered: losing the whole server, uploaded files (MinIO), the JWT keys and
+`.env.production`.
+
 ## Client env selection
 
 - **web:** `NEXT_PUBLIC_API_URL`, set from `FRONTEND_URL` at build time.
